@@ -1,0 +1,247 @@
+"""FastAPI application factory, lifecycle management, and centralized error handling."""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fastapi import FastAPI, Request, Response, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from slowapi.errors import RateLimitExceeded
+
+from healthtrack.api import limiter, routes_health, routes_predict, routes_results, routes_symptoms
+from healthtrack.config import Settings
+from healthtrack.db.session import create_db_engine, create_session_factory, init_db
+from healthtrack.exceptions import (
+    EMPTY_SYMPTOMS_MESSAGE,
+    PREDICTION_UNAVAILABLE_MESSAGE,
+    EmptySymptomsError,
+    InputTooLongError,
+    ModelNotLoadedError,
+    NoPredictionError,
+)
+from healthtrack.schemas import ErrorResponse
+from healthtrack.services.predictor import SymptomPredictor
+
+logger = logging.getLogger(__name__)
+
+
+class JsonLogFormatter(logging.Formatter):
+    """Format log records as single-line JSON objects without user PII."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, object] = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            payload["exception"] = self.formatException(record.exc_info)
+        return json.dumps(payload)
+
+
+def configure_logging(level_name: str) -> None:
+    """Configure root logging with JSON formatting."""
+    root = logging.getLogger()
+    level = getattr(logging, level_name.upper(), logging.INFO)
+    root.setLevel(level)
+    if not root.handlers:
+        stream_handler = logging.StreamHandler()
+        stream_handler.setFormatter(JsonLogFormatter())
+        root.addHandler(stream_handler)
+    else:
+        for existing_handler in root.handlers:
+            existing_handler.setFormatter(JsonLogFormatter())
+
+
+def _register_exception_handlers(app: FastAPI) -> None:
+    """Register centralized exception handlers so routes stay thin and errors uniform."""
+
+    @app.exception_handler(EmptySymptomsError)
+    async def handle_empty_symptoms(_request: Request, exc: EmptySymptomsError) -> JSONResponse:
+        body = ErrorResponse(detail=str(exc), error_code="empty_symptoms")
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(InputTooLongError)
+    async def handle_input_too_long(_request: Request, exc: InputTooLongError) -> JSONResponse:
+        body = ErrorResponse(detail=str(exc), error_code="input_too_long")
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        if request.url.path == "/api/predict":
+            body = ErrorResponse(detail=EMPTY_SYMPTOMS_MESSAGE, error_code="empty_symptoms")
+        else:
+            detail = exc.errors()[0].get("msg", "Invalid request") if exc.errors() else "Invalid"
+            body = ErrorResponse(detail=str(detail), error_code="validation_error")
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(NoPredictionError)
+    async def handle_no_prediction(_request: Request, exc: NoPredictionError) -> JSONResponse:
+        logger.warning("Prediction unavailable: no recognised symptoms")
+        body = ErrorResponse(detail=str(exc), error_code="prediction_unavailable")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(ModelNotLoadedError)
+    async def handle_model_not_loaded(_request: Request, exc: ModelNotLoadedError) -> JSONResponse:
+        logger.error("Prediction unavailable: model is not loaded")
+        body = ErrorResponse(detail=str(exc), error_code="prediction_unavailable")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(RateLimitExceeded)
+    async def handle_rate_limit(_request: Request, _exc: RateLimitExceeded) -> JSONResponse:
+        body = ErrorResponse(
+            detail="Too many requests. Please try again in a moment.",
+            error_code="rate_limited",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content=body.model_dump(),
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, _exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled server error on path %s", request.url.path)
+        if request.url.path == "/api/predict":
+            body = ErrorResponse(
+                detail=PREDICTION_UNAVAILABLE_MESSAGE,
+                error_code="prediction_unavailable",
+            )
+            return JSONResponse(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                content=body.model_dump(),
+            )
+        body = ErrorResponse(
+            detail="An unexpected error occurred",
+            error_code="internal_error",
+        )
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content=body.model_dump(),
+        )
+
+
+def _mount_frontend_spa(app: FastAPI, dist_dir: Path) -> None:
+    """Serve built Vite frontend assets and SPA fallback when frontend/dist exists."""
+    index_file = dist_dir / "index.html"
+    if not index_file.is_file():
+        return
+
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    dist_resolved = dist_dir.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str) -> Response:
+        if full_path.startswith("api/") or full_path == "api":
+            return JSONResponse(
+                status_code=status.HTTP_404_NOT_FOUND,
+                content={"detail": "Not found", "error_code": "not_found"},
+            )
+        candidate = (dist_resolved / full_path).resolve()
+        if candidate.is_relative_to(dist_resolved) and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(index_file)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Construct and configure the FastAPI application."""
+    cfg = settings or Settings()
+    configure_logging(cfg.log_level)
+
+    engine = create_db_engine(cfg.database_url)
+    session_factory = create_session_factory(engine)
+    predictor = SymptomPredictor()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        init_db(engine)
+        predictor.load(
+            model_path=cfg.resolve_path(cfg.model_path),
+            symptoms_path=cfg.resolve_path(cfg.symptoms_path),
+        )
+        application.state.settings = cfg
+        application.state.predictor = predictor
+        application.state.session_factory = session_factory
+        yield
+        engine.dispose()
+
+    app = FastAPI(
+        title=cfg.app_name,
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+    app.state.settings = cfg
+    app.state.predictor = predictor
+    app.state.session_factory = session_factory
+    app.state.limiter = limiter
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origins_list,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.middleware("http")
+    async def add_security_headers(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "font-src 'self' data:; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'"
+        )
+        return response
+
+    _register_exception_handlers(app)
+
+    app.include_router(routes_health.router)
+    app.include_router(routes_symptoms.router)
+    app.include_router(routes_predict.router)
+    app.include_router(routes_results.router)
+
+    _mount_frontend_spa(app, cfg.resolve_path(cfg.frontend_dist_dir))
+    return app
+
+
+app = create_app()
