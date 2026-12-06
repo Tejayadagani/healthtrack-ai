@@ -1,0 +1,196 @@
+import * as React from 'react';
+import { ArrowLeft, Bookmark, BookmarkCheck, Info } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ConditionCard } from '@/components/ConditionCard';
+import { DisclaimerBanner } from '@/components/DisclaimerBanner';
+import { UrgentBanner } from '@/components/UrgentBanner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
+import { useSaveResult } from '@/hooks/useSavedResults';
+import type { StoredPredictionState } from '@/pages/Home';
+
+interface ResultsProps {
+  latestPrediction: StoredPredictionState | null;
+}
+
+export function Results({ latestPrediction }: ResultsProps) {
+  const location = useLocation();
+  const state = (location.state as StoredPredictionState | null) ?? latestPrediction;
+  const { showToast } = useToast();
+  const saveMutation = useSaveResult();
+  const [isSaved, setIsSaved] = React.useState(false);
+
+  React.useEffect(() => {
+    document.title = 'Prediction Results | HealthTrack AI';
+  }, []);
+
+  React.useEffect(() => {
+    setIsSaved(false);
+  }, [state]);
+
+  if (!state) {
+    return (
+      <div>
+        <DisclaimerBanner />
+        <Card className="p-6 text-center">
+          <h1 className="text-xl font-bold">No symptom results yet</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Enter your symptoms on the home page to view possible matching conditions.
+          </p>
+          <div className="mt-4">
+            <Link
+              to="/"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Go to symptom checker
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const { result, symptomsInput } = state;
+  const chartData = result.conditions.map((c) => ({
+    name: c.name,
+    percentage: Number((c.confidence * 100).toFixed(1)),
+  }));
+
+  const handleSave = () => {
+    if (isSaved || saveMutation.isPending) return;
+    saveMutation.mutate(
+      {
+        symptoms_input: symptomsInput,
+        conditions: result.conditions,
+        unrecognised: result.unrecognised,
+        urgent: result.urgent,
+      },
+      {
+        onSuccess: () => {
+          setIsSaved(true);
+          showToast({
+            title: 'Results saved',
+            description: 'You can review this check anytime on the Saved page.',
+          });
+        },
+        onError: (err) => {
+          showToast({
+            title: 'Could not save results',
+            description: err.message,
+            variant: 'destructive',
+          });
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <DisclaimerBanner />
+
+      {result.urgent && <UrgentBanner />}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Possible Conditions</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Entered symptoms: <span className="font-medium text-foreground">{symptomsInput}</span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant={isSaved ? 'secondary' : 'default'}
+            disabled={isSaved || saveMutation.isPending}
+            onClick={handleSave}
+          >
+            {isSaved ? (
+              <>
+                <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                Saved
+              </>
+            ) : (
+              <>
+                <Bookmark className="h-4 w-4" aria-hidden="true" />
+                {saveMutation.isPending ? 'Saving…' : 'Save results'}
+              </>
+            )}
+          </Button>
+          <Link
+            to="/"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-secondary"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            New check
+          </Link>
+        </div>
+      </div>
+
+      {result.unrecognised.length > 0 && (
+        <Alert variant="warning">
+          <div className="flex items-start gap-3">
+            <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+              <AlertTitle>Some terms were not recognised</AlertTitle>
+              <AlertDescription>
+                Ignored unrecognised terms: {result.unrecognised.join(', ')}. Predictions below are
+                based on the recognised symptoms.
+              </AlertDescription>
+            </div>
+          </div>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Confidence Overview (%)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-56 w-full" aria-label="Confidence comparison bar chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} layout="vertical" margin={{ left: 16, right: 24 }}>
+                <XAxis type="number" domain={[0, 100]} unit="%" />
+                <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={(val: number) => `${val}%`} />
+                <Bar dataKey="percentage" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-4">
+        {result.conditions.map((condition, idx) => (
+          <ConditionCard key={condition.name} condition={condition} rank={idx} />
+        ))}
+      </div>
+
+      {result.ai_summary && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Plain-Language Summary</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p>{result.ai_summary.overview}</p>
+            {result.ai_summary.questions_for_doctor.length > 0 && (
+              <div>
+                <p className="font-semibold">Questions to ask your doctor:</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5">
+                  {result.ai_summary.questions_for_doctor.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">{result.ai_summary.disclaimer}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
