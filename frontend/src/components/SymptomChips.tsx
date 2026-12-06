@@ -25,14 +25,17 @@ export function SymptomChips({
   onSelectSymptom,
   symptomsList = COMMON_SYMPTOMS,
 }: SymptomChipsProps) {
-  const normalizedInput = currentInput.toLowerCase();
+  const existingTokens = currentInput
+    .split(',')
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
 
   return (
     <div className="space-y-2">
       <p className="text-xs font-medium text-muted-foreground">Quick-add common symptoms</p>
       <div className="flex flex-wrap gap-2">
         {symptomsList.map((symptom) => {
-          const isSelected = normalizedInput.includes(symptom.toLowerCase());
+          const isSelected = existingTokens.includes(symptom.toLowerCase());
           return (
             <button
               key={symptom}

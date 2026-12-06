@@ -70,7 +70,15 @@ export function AppRoutes() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:py-8">
         <Routes>
           <Route path="/" element={<Home onPredictionComplete={handlePredictionComplete} />} />
-          <Route path="/results" element={<Results latestPrediction={latestPrediction} />} />
+          <Route
+            path="/results"
+            element={
+              <Results
+                latestPrediction={latestPrediction}
+                onPredictionComplete={handlePredictionComplete}
+              />
+            }
+          />
           <Route path="/saved" element={<Saved />} />
         </Routes>
       </main>

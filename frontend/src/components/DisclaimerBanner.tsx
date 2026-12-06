@@ -9,9 +9,9 @@ export function DisclaimerBanner() {
         <div>
           <AlertTitle>Educational Tool — Not Medical Advice</AlertTitle>
           <AlertDescription>
-            HealthTrack AI is trained on a synthetic learning dataset for educational symptom
-            matching only. Confidence scores are not clinically validated probabilities, do not
-            provide a confirmed diagnosis or treatment plan, and cannot rule out medical
+            HealthTrack AI is trained on an educational symptom-disease dataset for informational
+            symptom matching only. Confidence scores are not clinically validated probabilities, do
+            not provide a confirmed diagnosis or treatment plan, and cannot rule out medical
             emergencies. Always consult a qualified healthcare professional.
           </AlertDescription>
         </div>

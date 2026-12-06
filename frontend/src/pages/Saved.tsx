@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Trash2, BookmarkX, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookmarkX, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ApiClientError } from '@/api/client';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ export function Saved() {
   }, []);
 
   const handleDelete = (id: number) => {
+    if (deleteMutation.isPending) return;
     deleteMutation.mutate(id, {
       onSuccess: () => {
         showToast({ title: 'Saved result deleted' });
@@ -34,6 +36,13 @@ export function Saved() {
     });
   };
 
+  const deleteHint =
+    deleteMutation.error instanceof ApiClientError && deleteMutation.error.status === 404
+      ? 'This item may have already been removed or your session expired. The list has been refreshed.'
+      : deleteMutation.error instanceof ApiClientError
+        ? deleteMutation.error.hint
+        : undefined;
+
   return (
     <div className="space-y-6">
       <DisclaimerBanner />
@@ -42,7 +51,7 @@ export function Saved() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Saved Results</h1>
           <p className="text-sm text-muted-foreground">
-            Review or remove symptom checks you saved to share with your doctor.
+            Review or remove symptom checks saved in your current browser session.
           </p>
         </div>
         <Link
@@ -55,7 +64,7 @@ export function Saved() {
       </div>
 
       {isLoading && (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-label="Loading saved results">
           {[0, 1].map((idx) => (
             <Card key={idx} className="p-5">
               <Skeleton className="h-5 w-1/2" />
@@ -65,7 +74,24 @@ export function Saved() {
         </div>
       )}
 
-      {isError && <ErrorAlert message={error.message} onRetry={() => void refetch()} />}
+      {isError && (
+        <ErrorAlert
+          message={error.message}
+          hint={error instanceof ApiClientError ? error.hint : undefined}
+          onRetry={() => void refetch()}
+        />
+      )}
+
+      {deleteMutation.isError && (
+        <ErrorAlert
+          message={deleteMutation.error.message}
+          hint={deleteHint}
+          onRetry={() => {
+            deleteMutation.reset();
+            void refetch();
+          }}
+        />
+      )}
 
       {!isLoading && !isError && results.length === 0 && (
         <Card className="p-8 text-center">
@@ -86,46 +112,49 @@ export function Saved() {
       )}
 
       <div className="space-y-4">
-        {results.map((item) => (
-          <Card key={item.id}>
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <CardTitle className="text-base">{item.symptoms_input}</CardTitle>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Saved {new Date(item.created_at).toLocaleString()}
-                  </p>
+        {results.map((item) => {
+          const isDeletingThis = deleteMutation.isPending && deleteMutation.variables === item.id;
+          return (
+            <Card key={item.id}>
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CardTitle className="break-words text-base">{item.symptoms_input}</CardTitle>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Saved {new Date(item.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {item.urgent && <Badge variant="destructive">Urgent symptoms</Badge>}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={deleteMutation.isPending}
+                      onClick={() => handleDelete(item.id)}
+                      aria-label={`Delete saved result ${item.symptoms_input}`}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      {isDeletingThis ? 'Deleting…' : 'Delete'}
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {item.urgent && <Badge variant="destructive">Urgent symptoms</Badge>}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={deleteMutation.isPending}
-                    onClick={() => handleDelete(item.id)}
-                    aria-label={`Delete saved result ${item.symptoms_input}`}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    Delete
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-1.5 text-sm">
-                {item.conditions.slice(0, 3).map((cond) => (
-                  <li key={cond.name} className="flex items-center justify-between">
-                    <span>{cond.name}</span>
-                    <span className="font-medium tabular-nums">
-                      {(cond.confidence * 100).toFixed(1)}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ))}
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-1.5 text-sm">
+                  {item.conditions.slice(0, 3).map((cond) => (
+                    <li key={cond.name} className="flex items-center justify-between gap-2">
+                      <span>{cond.name}</span>
+                      <span className="font-medium tabular-nums">
+                        {(cond.confidence * 100).toFixed(1)}%
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
