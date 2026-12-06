@@ -29,6 +29,7 @@ test-results/
 
 # Data & Databases
 backend/data/raw/
+backend/data/processed/cleaned_training.csv
 *.db
 *.sqlite
 *.sqlite3

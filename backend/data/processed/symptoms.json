@@ -1,0 +1,526 @@
+[
+  {
+    "id": "itching",
+    "display_name": "Itching"
+  },
+  {
+    "id": "skin_rash",
+    "display_name": "Skin rash"
+  },
+  {
+    "id": "nodal_skin_eruptions",
+    "display_name": "Nodal skin eruptions"
+  },
+  {
+    "id": "continuous_sneezing",
+    "display_name": "Continuous sneezing"
+  },
+  {
+    "id": "shivering",
+    "display_name": "Shivering"
+  },
+  {
+    "id": "chills",
+    "display_name": "Chills"
+  },
+  {
+    "id": "joint_pain",
+    "display_name": "Joint pain"
+  },
+  {
+    "id": "stomach_pain",
+    "display_name": "Stomach pain"
+  },
+  {
+    "id": "acidity",
+    "display_name": "Acidity"
+  },
+  {
+    "id": "ulcers_on_tongue",
+    "display_name": "Ulcers on tongue"
+  },
+  {
+    "id": "muscle_wasting",
+    "display_name": "Muscle wasting"
+  },
+  {
+    "id": "vomiting",
+    "display_name": "Vomiting"
+  },
+  {
+    "id": "burning_micturition",
+    "display_name": "Burning micturition"
+  },
+  {
+    "id": "spotting_urination",
+    "display_name": "Spotting urination"
+  },
+  {
+    "id": "fatigue",
+    "display_name": "Fatigue"
+  },
+  {
+    "id": "weight_gain",
+    "display_name": "Weight gain"
+  },
+  {
+    "id": "anxiety",
+    "display_name": "Anxiety"
+  },
+  {
+    "id": "cold_hands_and_feet",
+    "display_name": "Cold hands and feet"
+  },
+  {
+    "id": "mood_swings",
+    "display_name": "Mood swings"
+  },
+  {
+    "id": "weight_loss",
+    "display_name": "Weight loss"
+  },
+  {
+    "id": "restlessness",
+    "display_name": "Restlessness"
+  },
+  {
+    "id": "lethargy",
+    "display_name": "Lethargy"
+  },
+  {
+    "id": "patches_in_throat",
+    "display_name": "Patches in throat"
+  },
+  {
+    "id": "irregular_sugar_level",
+    "display_name": "Irregular sugar level"
+  },
+  {
+    "id": "cough",
+    "display_name": "Cough"
+  },
+  {
+    "id": "high_fever",
+    "display_name": "High fever"
+  },
+  {
+    "id": "sunken_eyes",
+    "display_name": "Sunken eyes"
+  },
+  {
+    "id": "breathlessness",
+    "display_name": "Breathlessness"
+  },
+  {
+    "id": "sweating",
+    "display_name": "Sweating"
+  },
+  {
+    "id": "dehydration",
+    "display_name": "Dehydration"
+  },
+  {
+    "id": "indigestion",
+    "display_name": "Indigestion"
+  },
+  {
+    "id": "headache",
+    "display_name": "Headache"
+  },
+  {
+    "id": "yellowish_skin",
+    "display_name": "Yellowish skin"
+  },
+  {
+    "id": "dark_urine",
+    "display_name": "Dark urine"
+  },
+  {
+    "id": "nausea",
+    "display_name": "Nausea"
+  },
+  {
+    "id": "loss_of_appetite",
+    "display_name": "Loss of appetite"
+  },
+  {
+    "id": "pain_behind_the_eyes",
+    "display_name": "Pain behind the eyes"
+  },
+  {
+    "id": "back_pain",
+    "display_name": "Back pain"
+  },
+  {
+    "id": "constipation",
+    "display_name": "Constipation"
+  },
+  {
+    "id": "abdominal_pain",
+    "display_name": "Abdominal pain"
+  },
+  {
+    "id": "diarrhoea",
+    "display_name": "Diarrhoea"
+  },
+  {
+    "id": "mild_fever",
+    "display_name": "Mild fever"
+  },
+  {
+    "id": "yellow_urine",
+    "display_name": "Yellow urine"
+  },
+  {
+    "id": "yellowing_of_eyes",
+    "display_name": "Yellowing of eyes"
+  },
+  {
+    "id": "acute_liver_failure",
+    "display_name": "Acute liver failure"
+  },
+  {
+    "id": "fluid_overload",
+    "display_name": "Fluid overload"
+  },
+  {
+    "id": "swelling_of_stomach",
+    "display_name": "Swelling of stomach"
+  },
+  {
+    "id": "swelled_lymph_nodes",
+    "display_name": "Swelled lymph nodes"
+  },
+  {
+    "id": "malaise",
+    "display_name": "Malaise"
+  },
+  {
+    "id": "blurred_and_distorted_vision",
+    "display_name": "Blurred and distorted vision"
+  },
+  {
+    "id": "phlegm",
+    "display_name": "Phlegm"
+  },
+  {
+    "id": "throat_irritation",
+    "display_name": "Throat irritation"
+  },
+  {
+    "id": "redness_of_eyes",
+    "display_name": "Redness of eyes"
+  },
+  {
+    "id": "sinus_pressure",
+    "display_name": "Sinus pressure"
+  },
+  {
+    "id": "runny_nose",
+    "display_name": "Runny nose"
+  },
+  {
+    "id": "congestion",
+    "display_name": "Congestion"
+  },
+  {
+    "id": "chest_pain",
+    "display_name": "Chest pain"
+  },
+  {
+    "id": "weakness_in_limbs",
+    "display_name": "Weakness in limbs"
+  },
+  {
+    "id": "fast_heart_rate",
+    "display_name": "Fast heart rate"
+  },
+  {
+    "id": "pain_during_bowel_movements",
+    "display_name": "Pain during bowel movements"
+  },
+  {
+    "id": "pain_in_anal_region",
+    "display_name": "Pain in anal region"
+  },
+  {
+    "id": "bloody_stool",
+    "display_name": "Bloody stool"
+  },
+  {
+    "id": "irritation_in_anus",
+    "display_name": "Irritation in anus"
+  },
+  {
+    "id": "neck_pain",
+    "display_name": "Neck pain"
+  },
+  {
+    "id": "dizziness",
+    "display_name": "Dizziness"
+  },
+  {
+    "id": "cramps",
+    "display_name": "Cramps"
+  },
+  {
+    "id": "bruising",
+    "display_name": "Bruising"
+  },
+  {
+    "id": "obesity",
+    "display_name": "Obesity"
+  },
+  {
+    "id": "swollen_legs",
+    "display_name": "Swollen legs"
+  },
+  {
+    "id": "swollen_blood_vessels",
+    "display_name": "Swollen blood vessels"
+  },
+  {
+    "id": "puffy_face_and_eyes",
+    "display_name": "Puffy face and eyes"
+  },
+  {
+    "id": "enlarged_thyroid",
+    "display_name": "Enlarged thyroid"
+  },
+  {
+    "id": "brittle_nails",
+    "display_name": "Brittle nails"
+  },
+  {
+    "id": "swollen_extremities",
+    "display_name": "Swollen extremities"
+  },
+  {
+    "id": "excessive_hunger",
+    "display_name": "Excessive hunger"
+  },
+  {
+    "id": "extra_marital_contacts",
+    "display_name": "Extra marital contacts"
+  },
+  {
+    "id": "drying_and_tingling_lips",
+    "display_name": "Drying and tingling lips"
+  },
+  {
+    "id": "slurred_speech",
+    "display_name": "Slurred speech"
+  },
+  {
+    "id": "knee_pain",
+    "display_name": "Knee pain"
+  },
+  {
+    "id": "hip_joint_pain",
+    "display_name": "Hip joint pain"
+  },
+  {
+    "id": "muscle_weakness",
+    "display_name": "Muscle weakness"
+  },
+  {
+    "id": "stiff_neck",
+    "display_name": "Stiff neck"
+  },
+  {
+    "id": "swelling_joints",
+    "display_name": "Swelling joints"
+  },
+  {
+    "id": "movement_stiffness",
+    "display_name": "Movement stiffness"
+  },
+  {
+    "id": "spinning_movements",
+    "display_name": "Spinning movements"
+  },
+  {
+    "id": "loss_of_balance",
+    "display_name": "Loss of balance"
+  },
+  {
+    "id": "unsteadiness",
+    "display_name": "Unsteadiness"
+  },
+  {
+    "id": "weakness_of_one_body_side",
+    "display_name": "Weakness of one body side"
+  },
+  {
+    "id": "loss_of_smell",
+    "display_name": "Loss of smell"
+  },
+  {
+    "id": "bladder_discomfort",
+    "display_name": "Bladder discomfort"
+  },
+  {
+    "id": "foul_smell_of_urine",
+    "display_name": "Foul smell of urine"
+  },
+  {
+    "id": "continuous_feel_of_urine",
+    "display_name": "Continuous feel of urine"
+  },
+  {
+    "id": "passage_of_gases",
+    "display_name": "Passage of gases"
+  },
+  {
+    "id": "internal_itching",
+    "display_name": "Internal itching"
+  },
+  {
+    "id": "toxic_look_typhos",
+    "display_name": "Toxic look typhos"
+  },
+  {
+    "id": "depression",
+    "display_name": "Depression"
+  },
+  {
+    "id": "irritability",
+    "display_name": "Irritability"
+  },
+  {
+    "id": "muscle_pain",
+    "display_name": "Muscle pain"
+  },
+  {
+    "id": "altered_sensorium",
+    "display_name": "Altered sensorium"
+  },
+  {
+    "id": "red_spots_over_body",
+    "display_name": "Red spots over body"
+  },
+  {
+    "id": "belly_pain",
+    "display_name": "Belly pain"
+  },
+  {
+    "id": "abnormal_menstruation",
+    "display_name": "Abnormal menstruation"
+  },
+  {
+    "id": "dischromic_patches",
+    "display_name": "Dischromic patches"
+  },
+  {
+    "id": "watering_from_eyes",
+    "display_name": "Watering from eyes"
+  },
+  {
+    "id": "increased_appetite",
+    "display_name": "Increased appetite"
+  },
+  {
+    "id": "polyuria",
+    "display_name": "Polyuria"
+  },
+  {
+    "id": "family_history",
+    "display_name": "Family history"
+  },
+  {
+    "id": "mucoid_sputum",
+    "display_name": "Mucoid sputum"
+  },
+  {
+    "id": "rusty_sputum",
+    "display_name": "Rusty sputum"
+  },
+  {
+    "id": "lack_of_concentration",
+    "display_name": "Lack of concentration"
+  },
+  {
+    "id": "visual_disturbances",
+    "display_name": "Visual disturbances"
+  },
+  {
+    "id": "receiving_blood_transfusion",
+    "display_name": "Receiving blood transfusion"
+  },
+  {
+    "id": "receiving_unsterile_injections",
+    "display_name": "Receiving unsterile injections"
+  },
+  {
+    "id": "coma",
+    "display_name": "Coma"
+  },
+  {
+    "id": "stomach_bleeding",
+    "display_name": "Stomach bleeding"
+  },
+  {
+    "id": "distention_of_abdomen",
+    "display_name": "Distention of abdomen"
+  },
+  {
+    "id": "history_of_alcohol_consumption",
+    "display_name": "History of alcohol consumption"
+  },
+  {
+    "id": "blood_in_sputum",
+    "display_name": "Blood in sputum"
+  },
+  {
+    "id": "prominent_veins_on_calf",
+    "display_name": "Prominent veins on calf"
+  },
+  {
+    "id": "palpitations",
+    "display_name": "Palpitations"
+  },
+  {
+    "id": "painful_walking",
+    "display_name": "Painful walking"
+  },
+  {
+    "id": "pus_filled_pimples",
+    "display_name": "Pus filled pimples"
+  },
+  {
+    "id": "blackheads",
+    "display_name": "Blackheads"
+  },
+  {
+    "id": "scarring",
+    "display_name": "Scarring"
+  },
+  {
+    "id": "skin_peeling",
+    "display_name": "Skin peeling"
+  },
+  {
+    "id": "silver_like_dusting",
+    "display_name": "Silver like dusting"
+  },
+  {
+    "id": "small_dents_in_nails",
+    "display_name": "Small dents in nails"
+  },
+  {
+    "id": "inflammatory_nails",
+    "display_name": "Inflammatory nails"
+  },
+  {
+    "id": "blister",
+    "display_name": "Blister"
+  },
+  {
+    "id": "red_sore_around_nose",
+    "display_name": "Red sore around nose"
+  },
+  {
+    "id": "yellow_crust_ooze",
+    "display_name": "Yellow crust ooze"
+  }
+]

@@ -1,0 +1,166 @@
+[
+  {
+    "id": "vertigo_paroxysmal_positional_vertigo",
+    "display_name": "(Vertigo) Paroxysmal Positional Vertigo"
+  },
+  {
+    "id": "aids",
+    "display_name": "AIDS"
+  },
+  {
+    "id": "acne",
+    "display_name": "Acne"
+  },
+  {
+    "id": "alcoholic_hepatitis",
+    "display_name": "Alcoholic hepatitis"
+  },
+  {
+    "id": "allergy",
+    "display_name": "Allergy"
+  },
+  {
+    "id": "arthritis",
+    "display_name": "Arthritis"
+  },
+  {
+    "id": "bronchial_asthma",
+    "display_name": "Bronchial Asthma"
+  },
+  {
+    "id": "cervical_spondylosis",
+    "display_name": "Cervical spondylosis"
+  },
+  {
+    "id": "chicken_pox",
+    "display_name": "Chicken pox"
+  },
+  {
+    "id": "chronic_cholestasis",
+    "display_name": "Chronic cholestasis"
+  },
+  {
+    "id": "common_cold",
+    "display_name": "Common Cold"
+  },
+  {
+    "id": "dengue",
+    "display_name": "Dengue"
+  },
+  {
+    "id": "diabetes",
+    "display_name": "Diabetes"
+  },
+  {
+    "id": "dimorphic_hemorrhoids_piles",
+    "display_name": "Dimorphic hemorrhoids (piles)"
+  },
+  {
+    "id": "drug_reaction",
+    "display_name": "Drug Reaction"
+  },
+  {
+    "id": "fungal_infection",
+    "display_name": "Fungal infection"
+  },
+  {
+    "id": "gerd",
+    "display_name": "GERD"
+  },
+  {
+    "id": "gastroenteritis",
+    "display_name": "Gastroenteritis"
+  },
+  {
+    "id": "heart_attack",
+    "display_name": "Heart attack"
+  },
+  {
+    "id": "hepatitis_a",
+    "display_name": "Hepatitis A"
+  },
+  {
+    "id": "hepatitis_b",
+    "display_name": "Hepatitis B"
+  },
+  {
+    "id": "hepatitis_c",
+    "display_name": "Hepatitis C"
+  },
+  {
+    "id": "hepatitis_d",
+    "display_name": "Hepatitis D"
+  },
+  {
+    "id": "hepatitis_e",
+    "display_name": "Hepatitis E"
+  },
+  {
+    "id": "hypertension",
+    "display_name": "Hypertension"
+  },
+  {
+    "id": "hyperthyroidism",
+    "display_name": "Hyperthyroidism"
+  },
+  {
+    "id": "hypoglycemia",
+    "display_name": "Hypoglycemia"
+  },
+  {
+    "id": "hypothyroidism",
+    "display_name": "Hypothyroidism"
+  },
+  {
+    "id": "impetigo",
+    "display_name": "Impetigo"
+  },
+  {
+    "id": "jaundice",
+    "display_name": "Jaundice"
+  },
+  {
+    "id": "malaria",
+    "display_name": "Malaria"
+  },
+  {
+    "id": "migraine",
+    "display_name": "Migraine"
+  },
+  {
+    "id": "osteoarthritis",
+    "display_name": "Osteoarthritis"
+  },
+  {
+    "id": "paralysis_brain_hemorrhage",
+    "display_name": "Paralysis (brain hemorrhage)"
+  },
+  {
+    "id": "peptic_ulcer_disease",
+    "display_name": "Peptic ulcer disease"
+  },
+  {
+    "id": "pneumonia",
+    "display_name": "Pneumonia"
+  },
+  {
+    "id": "psoriasis",
+    "display_name": "Psoriasis"
+  },
+  {
+    "id": "tuberculosis",
+    "display_name": "Tuberculosis"
+  },
+  {
+    "id": "typhoid",
+    "display_name": "Typhoid"
+  },
+  {
+    "id": "urinary_tract_infection",
+    "display_name": "Urinary tract infection"
+  },
+  {
+    "id": "varicose_veins",
+    "display_name": "Varicose veins"
+  }
+]
