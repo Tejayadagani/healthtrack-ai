@@ -33,15 +33,16 @@ cd frontend && npm run dev
 
 Open `http://localhost:5173`. The Vite dev server proxies `/api/*` requests to `http://localhost:8000`.
 
-### 2. Docker (Full Stack, Single Command)
+### 2. Single-Server Production Run (Local)
 
 The repository includes the trained model (`backend/models/model.joblib`) and symptom vocabulary (`backend/data/processed/symptoms.json`), so the app runs out of the box without Kaggle credentials:
 
 ```bash
-docker compose up --build
+cd frontend && npm run build
+cd ../backend && CORS_ORIGINS=http://127.0.0.1:8000 ../.venv/bin/uvicorn healthtrack.main:app --port 8000
 ```
 
-Open `http://localhost:8000`.
+Open `http://127.0.0.1:8000`.
 
 ### 3. Re-creating the Dataset & Retraining
 
@@ -166,8 +167,7 @@ flowchart LR
 │   │   └── pages/         # Home, Results, Saved
 │   ├── tests/             # Vitest + React Testing Library tests
 │   └── e2e/               # Playwright E2E specs
-├── Dockerfile             # Multi-stage Node + Python non-root build
-├── docker-compose.yml
+├── .github/workflows/ci.yml
 ├── Makefile
 ├── DATA_SOURCES.md
 └── MODEL_CARD.md
@@ -216,7 +216,7 @@ See [MODEL_CARD.md](MODEL_CARD.md) for full details.
 
 - **FastAPI + Pydantic v2:** Clean schema validation, automatic OpenAPI docs, fast startup, and centralized exception handling so ML/DB errors never leak stack traces.
 - **React 18 + TypeScript + Zod + TanStack Query:** Strict compile-time types, instant client-side form validation matching server rules, clean loading/retry states, and accessible UI primitives.
-- **SQLite + SQLAlchemy 2.0:** Zero external database setup for local and single-container Docker runs; repository pattern makes swapping to Postgres trivial via `DATABASE_URL`.
+- **SQLite + SQLAlchemy 2.0:** Zero external database setup for local runs; repository pattern makes swapping to Postgres trivial via `DATABASE_URL`.
 - **Leak-Free Evaluation & Partial-Symptom Testing:** Deduplicating the 4,920 → 304 rows *before* splitting prevents inflated 100% metrics caused by train/test duplicates, while 2–5 symptom subsampling measures real-world short-query performance.
 - **Probability Calibration:** `CalibratedClassifierCV` converts raw classifier scores into smoother probability estimates; Brier score is tracked explicitly rather than assuming calibration always helps.
 - **Optional LLM Summary (OFF by default):** Core predictions are deterministic, fast, sub-millisecond, and work offline. If `ENABLE_AI_SUMMARY=true` and `ANTHROPIC_API_KEY` are set, an optional 5-second-timeout summary restates model output without adding new diagnoses and fails silently if unavailable.
@@ -226,7 +226,7 @@ See [MODEL_CARD.md](MODEL_CARD.md) for full details.
 ## AI Usage
 
 - **Tools Used:** AI coding assistant (Antigravity / Gemini) for scaffolding project structure, data cleaning and evaluation scripts, FastAPI endpoints, React components, test cases, and documentation drafts.
-- **Parts Touched:** Backend (`healthtrack/`, `scripts/`, `tests/`), Frontend (`src/`, `tests/`, `e2e/`), Docker/CI config, and Markdown docs.
+- **Parts Touched:** Backend (`healthtrack/`, `scripts/`, `tests/`), Frontend (`src/`, `tests/`, `e2e/`), GitHub Actions CI config, and Markdown docs.
 - **Verification & Manual Changes:**
   <!-- TODO: Fill in what you personally reviewed, tested, verified, and edited before submission -->
   - [ ] Verified Kaggle dataset license in `DATA_SOURCES.md`

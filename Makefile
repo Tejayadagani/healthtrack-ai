@@ -1,4 +1,4 @@
-.PHONY: setup data train run test lint docker-up
+.PHONY: setup data train run test lint
 
 PYTHON := .venv/bin/python
 PIP := .venv/bin/pip
@@ -32,6 +32,3 @@ lint:
 	cd backend && ../$(RUFF) format --check .
 	cd backend && ../$(MYPY) healthtrack scripts
 	cd frontend && npm run lint && npm run typecheck
-
-docker-up:
-	docker compose up --build
