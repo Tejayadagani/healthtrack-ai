@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="832" viewBox="0 0 760 832" role="img" aria-label="Held-Out Partial-Symptom Per-Class F1 Score (10 Repeats)">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Held-Out Partial-Symptom Per-Class F1 Score (10 Repeats)</text>
+<text x="280" y="76" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">(Vertigo) Paroxysmal Positional Vertigo</text>
+<rect x="290" y="66" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="66" width="331.7" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="76" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.98 (n=20)</text>
+<text x="280" y="94" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">AIDS</text>
+<rect x="290" y="84" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="84" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="94" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="112" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Acne</text>
+<rect x="290" y="102" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="102" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="112" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="130" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Alcoholic hepatitis</text>
+<rect x="290" y="120" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="120" width="331.3" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.97 (n=20)</text>
+<text x="280" y="148" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Allergy</text>
+<rect x="290" y="138" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="138" width="295.7" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="148" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.87 (n=10)</text>
+<text x="280" y="166" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Arthritis</text>
+<rect x="290" y="156" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="156" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="166" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="184" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Bronchial Asthma</text>
+<rect x="290" y="174" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="174" width="323.8" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="184" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=20)</text>
+<text x="280" y="202" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Cervical spondylosis</text>
+<rect x="290" y="192" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="192" width="323.8" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="202" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=20)</text>
+<text x="280" y="220" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Chicken pox</text>
+<rect x="290" y="210" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="210" width="307.6" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="220" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.90 (n=20)</text>
+<text x="280" y="238" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Chronic cholestasis</text>
+<rect x="290" y="228" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="228" width="211.5" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="238" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.62 (n=20)</text>
+<text x="280" y="256" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Common Cold</text>
+<rect x="290" y="246" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="246" width="291.4" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="256" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.86 (n=20)</text>
+<text x="280" y="274" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Dengue</text>
+<rect x="290" y="264" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="264" width="315.7" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="274" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.93 (n=30)</text>
+<text x="280" y="292" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Diabetes</text>
+<rect x="290" y="282" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="282" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="310" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Dimorphic hemorrhoids (piles)</text>
+<rect x="290" y="300" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="300" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="310" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="328" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Drug Reaction</text>
+<rect x="290" y="318" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="318" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="328" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="346" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Fungal infection</text>
+<rect x="290" y="336" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="336" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="346" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="364" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">GERD</text>
+<rect x="290" y="354" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="354" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="364" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="382" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Gastroenteritis</text>
+<rect x="290" y="372" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="372" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="382" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="400" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Heart attack</text>
+<rect x="290" y="390" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="390" width="309.1" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="400" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.91 (n=10)</text>
+<text x="280" y="418" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hepatitis A</text>
+<rect x="290" y="408" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="408" width="267.9" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="418" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.79 (n=20)</text>
+<text x="280" y="436" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hepatitis B</text>
+<rect x="290" y="426" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="426" width="322.1" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="436" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=20)</text>
+<text x="280" y="454" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hepatitis C</text>
+<rect x="290" y="444" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="444" width="274.9" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="454" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.81 (n=20)</text>
+<text x="280" y="472" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hepatitis D</text>
+<rect x="290" y="462" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="462" width="245.2" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="472" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.72 (n=30)</text>
+<text x="280" y="490" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hepatitis E</text>
+<rect x="290" y="480" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="480" width="291.4" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="490" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.86 (n=20)</text>
+<text x="280" y="508" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hypertension</text>
+<rect x="290" y="498" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="498" width="313.9" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="508" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.92 (n=20)</text>
+<text x="280" y="526" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hyperthyroidism</text>
+<rect x="290" y="516" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="516" width="316.3" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="526" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.93 (n=20)</text>
+<text x="280" y="544" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hypoglycemia</text>
+<rect x="290" y="534" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="534" width="323.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="544" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=20)</text>
+<text x="280" y="562" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Hypothyroidism</text>
+<rect x="290" y="552" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="552" width="322.1" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="562" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=20)</text>
+<text x="280" y="580" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Impetigo</text>
+<rect x="290" y="570" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="570" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="580" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="598" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Jaundice</text>
+<rect x="290" y="588" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="588" width="284.6" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="598" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.84 (n=20)</text>
+<text x="280" y="616" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Malaria</text>
+<rect x="290" y="606" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="606" width="302.2" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="616" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.89 (n=20)</text>
+<text x="280" y="634" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Migraine</text>
+<rect x="290" y="624" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="624" width="334.3" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="634" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.98 (n=30)</text>
+<text x="280" y="652" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Osteoarthritis</text>
+<rect x="290" y="642" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="642" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="652" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="670" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Paralysis (brain hemorrhage)</text>
+<rect x="290" y="660" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="660" width="322.1" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="670" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.95 (n=10)</text>
+<text x="280" y="688" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Peptic ulcer disease</text>
+<rect x="290" y="678" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="678" width="331.7" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="688" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.98 (n=20)</text>
+<text x="280" y="706" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Pneumonia</text>
+<rect x="290" y="696" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="696" width="298.5" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="706" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.88 (n=20)</text>
+<text x="280" y="724" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Psoriasis</text>
+<rect x="290" y="714" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="714" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="724" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+<text x="280" y="742" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Tuberculosis</text>
+<rect x="290" y="732" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="732" width="280.0" height="12" rx="2" fill="#f59e0b"/>
+<text x="640" y="742" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.82 (n=20)</text>
+<text x="280" y="760" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Typhoid</text>
+<rect x="290" y="750" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="750" width="312.4" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="760" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=0.92 (n=20)</text>
+<text x="280" y="778" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Urinary tract infection</text>
+<rect x="290" y="768" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="768" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="778" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=10)</text>
+<text x="280" y="796" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Varicose veins</text>
+<rect x="290" y="786" width="340" height="12" rx="2" fill="#f1f5f9"/>
+<rect x="290" y="786" width="340.0" height="12" rx="2" fill="#0284c7"/>
+<text x="640" y="796" font-family="system-ui, sans-serif" font-size="10" fill="#334155">F1=1.00 (n=20)</text>
+</svg>

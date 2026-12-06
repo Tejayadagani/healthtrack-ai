@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
+import tempfile
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -16,15 +19,42 @@ from numpy.typing import NDArray
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score, top_k_accuracy_score
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    log_loss,
+    precision_score,
+    recall_score,
+    top_k_accuracy_score,
+)
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, train_test_split
 from sklearn.naive_bayes import BernoulliNB
+
+try:
+    from scripts.eval_charts import (
+        write_calibration_reliability_svg,
+        write_confusion_matrix_svg,
+        write_model_comparison_svg,
+        write_per_class_summary_svg,
+    )
+except ModuleNotFoundError:
+    from eval_charts import (  # type: ignore[no-redef]
+        write_calibration_reliability_svg,
+        write_confusion_matrix_svg,
+        write_model_comparison_svg,
+        write_per_class_summary_svg,
+    )
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROCESSED_CSV = BACKEND_DIR / "data" / "processed" / "cleaned_training.csv"
 SYMPTOMS_JSON = BACKEND_DIR / "data" / "processed" / "symptoms.json"
 MODELS_DIR = BACKEND_DIR / "models"
+REPORTS_DIR = BACKEND_DIR / "reports"
 RANDOM_SEED = 42
+DEV_CV_FOLDS = 4
+CAL_GROUP_FOLDS = 3
 PARTIAL_REPEATS = 10
 AUGMENT_COPIES = 6
 
@@ -89,6 +119,33 @@ def augment_training_data(
     return np.vstack(x_parts), np.concatenate(y_parts)
 
 
+def make_grouped_augmentation(
+    x: NDArray[np.int64],
+    y: NDArray[np.str_],
+    copies: int = AUGMENT_COPIES,
+    seed: int = RANDOM_SEED,
+) -> tuple[NDArray[np.int64], NDArray[np.str_], NDArray[np.int64]]:
+    """Augment training data while tracking source row group IDs to prevent calibration leakage."""
+    x_aug, y_aug = augment_training_data(x, y, copies=copies, seed=seed)
+    groups = np.tile(np.arange(len(x), dtype=np.int64), copies + 1)
+    return x_aug, y_aug, groups
+
+
+def make_grouped_cv_splits(
+    x: NDArray[np.int64],
+    y: NDArray[np.str_],
+    groups: NDArray[np.int64],
+    n_splits: int = CAL_GROUP_FOLDS,
+) -> list[tuple[NDArray[np.intp], NDArray[np.intp]]]:
+    """Create stratified group CV splits so augmented copies of a row never cross folds."""
+    sgkf = StratifiedGroupKFold(n_splits=n_splits)
+    splits = list(sgkf.split(x, y, groups=groups))
+    for train_idx, val_idx in splits:
+        if set(groups[train_idx]).intersection(set(groups[val_idx])):
+            raise RuntimeError("Calibration group leakage detected across folds")
+    return splits
+
+
 def make_candidates(seed: int = RANDOM_SEED) -> dict[str, Any]:
     """Build candidate classifiers for comparison."""
     return {
@@ -112,63 +169,81 @@ def evaluate_predictions(
     y_prob: NDArray[np.float64],
     classes: NDArray[np.str_],
 ) -> dict[str, float]:
-    """Compute accuracy, top-3 accuracy, macro F1, and multiclass Brier score."""
+    """Compute accuracy, macro P/R/F1, top-3 accuracy, multiclass Brier score, and log loss."""
     acc = float(accuracy_score(y_true, y_pred))
+    macro_p = float(
+        precision_score(y_true, y_pred, labels=classes, average="macro", zero_division=0)
+    )
+    macro_r = float(recall_score(y_true, y_pred, labels=classes, average="macro", zero_division=0))
+    macro_f1 = float(f1_score(y_true, y_pred, labels=classes, average="macro", zero_division=0))
     top3 = float(top_k_accuracy_score(y_true, y_prob, k=3, labels=classes))
-    macro_f1 = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
 
     class_to_idx = {str(label): idx for idx, label in enumerate(classes)}
     y_onehot = np.zeros_like(y_prob, dtype=np.float64)
     for row_idx, label in enumerate(y_true):
         y_onehot[row_idx, class_to_idx[str(label)]] = 1.0
     brier = float(np.mean(np.sum((y_prob - y_onehot) ** 2, axis=1)))
+    loss = float(log_loss(y_true, y_prob, labels=classes))
 
     return {
         "accuracy": round(acc, 4),
-        "top3_accuracy": round(top3, 4),
+        "macro_precision": round(macro_p, 4),
+        "macro_recall": round(macro_r, 4),
         "macro_f1": round(macro_f1, 4),
+        "top3_accuracy": round(top3, 4),
         "brier_score": round(brier, 4),
+        "log_loss": round(loss, 4),
     }
 
 
 def evaluate_partial_mode(
     estimator: Any,
-    x_test: NDArray[np.int64],
-    y_test: NDArray[np.str_],
+    x_eval: NDArray[np.int64],
+    y_eval: NDArray[np.str_],
     classes: NDArray[np.str_],
     repeats: int = PARTIAL_REPEATS,
     seed: int = RANDOM_SEED,
 ) -> dict[str, float]:
-    """Evaluate an estimator on repeated random 2-5 symptom subsamples of x_test."""
+    """Evaluate an estimator on repeated random 2-5 symptom subsamples of x_eval."""
     rng = np.random.default_rng(seed + 100)
     metrics_list: list[dict[str, float]] = []
     for _ in range(repeats):
-        x_partial = subsample_symptoms(x_test, min_symptoms=2, max_symptoms=5, rng=rng)
+        x_partial = subsample_symptoms(x_eval, min_symptoms=2, max_symptoms=5, rng=rng)
         y_pred = estimator.predict(x_partial)
         y_prob = estimator.predict_proba(x_partial)
-        metrics_list.append(evaluate_predictions(y_test, y_pred, y_prob, classes))
+        metrics_list.append(evaluate_predictions(y_eval, y_pred, y_prob, classes))
 
     return {
         key: round(float(np.mean([m[key] for m in metrics_list])), 4) for key in metrics_list[0]
     }
 
 
-def evaluate_cv(
+def _aggregate_fold_metrics(fold_metrics: list[dict[str, float]]) -> dict[str, dict[str, float]]:
+    """Aggregate per-fold metrics into mean and sample/population standard deviation."""
+    keys = list(fold_metrics[0].keys())
+    return {
+        "mean": {k: round(float(np.mean([m[k] for m in fold_metrics])), 4) for k in keys},
+        "std": {k: round(float(np.std([m[k] for m in fold_metrics], ddof=0)), 4) for k in keys},
+    }
+
+
+def evaluate_dev_cv(
     model_name: str,
-    x: NDArray[np.int64],
-    y: NDArray[np.str_],
+    x_dev: NDArray[np.int64],
+    y_dev: NDArray[np.str_],
     classes: NDArray[np.str_],
     augmented: bool,
     seed: int = RANDOM_SEED,
-) -> dict[str, dict[str, float]]:
-    """Run 5-fold stratified CV on unique rows and report full and partial metrics."""
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+) -> dict[str, Any]:
+    """Run 4-fold stratified CV strictly inside the dev split (never touches held-out test)."""
+    skf = StratifiedKFold(n_splits=DEV_CV_FOLDS, shuffle=True, random_state=seed)
     full_scores: list[dict[str, float]] = []
     partial_scores: list[dict[str, float]] = []
+    fit_times: list[float] = []
 
-    for fold_idx, (train_idx, val_idx) in enumerate(skf.split(x, y)):
-        x_tr, y_tr = x[train_idx], y[train_idx]
-        x_va, y_va = x[val_idx], y[val_idx]
+    for fold_idx, (train_idx, val_idx) in enumerate(skf.split(x_dev, y_dev)):
+        x_tr, y_tr = x_dev[train_idx], y_dev[train_idx]
+        x_va, y_va = x_dev[val_idx], y_dev[val_idx]
         verify_no_leakage(x_tr, x_va)
 
         if augmented:
@@ -177,7 +252,9 @@ def evaluate_cv(
             x_tr_fit, y_tr_fit = x_tr, y_tr
 
         est = make_candidates(seed=seed)[model_name]
+        t0 = time.perf_counter()
         est.fit(x_tr_fit, y_tr_fit)
+        fit_times.append(time.perf_counter() - t0)
 
         full_scores.append(
             evaluate_predictions(y_va, est.predict(x_va), est.predict_proba(x_va), classes)
@@ -187,12 +264,179 @@ def evaluate_cv(
         )
 
     return {
-        "cv_full": {
-            k: round(float(np.mean([m[k] for m in full_scores])), 4) for k in full_scores[0]
+        "cv_full": _aggregate_fold_metrics(full_scores),
+        "cv_partial": _aggregate_fold_metrics(partial_scores),
+        "mean_fit_seconds": round(float(np.mean(fit_times)), 4),
+        "total_fit_seconds": round(float(np.sum(fit_times)), 4),
+    }
+
+
+def _reliability_bins(
+    y_true: NDArray[np.str_],
+    y_prob: NDArray[np.float64],
+    classes: NDArray[np.str_],
+    n_bins: int = 10,
+) -> list[dict[str, float | int]]:
+    """Compute top-class reliability bins across [0, 1]."""
+    top_idx = np.argmax(y_prob, axis=1)
+    top_conf = y_prob[np.arange(len(y_prob)), top_idx]
+    top_pred = classes[top_idx]
+    correct = (top_pred == y_true).astype(np.float64)
+
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    bins: list[dict[str, float | int]] = []
+    for b_idx in range(n_bins):
+        low, high = float(edges[b_idx]), float(edges[b_idx + 1])
+        if b_idx == n_bins - 1:
+            mask = (top_conf >= low) & (top_conf <= high)
+        else:
+            mask = (top_conf >= low) & (top_conf < high)
+        count = int(np.sum(mask))
+        bins.append(
+            {
+                "bin_low": round(low, 2),
+                "bin_high": round(high, 2),
+                "count": count,
+                "mean_confidence": round(float(np.mean(top_conf[mask])), 4) if count else 0.0,
+                "empirical_accuracy": round(float(np.mean(correct[mask])), 4) if count else 0.0,
+            }
+        )
+    return bins
+
+
+def evaluate_dev_calibration(
+    model_name: str,
+    x_dev: NDArray[np.int64],
+    y_dev: NDArray[np.str_],
+    classes: NDArray[np.str_],
+    seed: int = RANDOM_SEED,
+) -> dict[str, Any]:
+    """Compare uncalibrated vs grouped sigmoid calibration exclusively inside dev CV."""
+    skf = StratifiedKFold(n_splits=DEV_CV_FOLDS, shuffle=True, random_state=seed)
+    uncal_partial_folds: list[dict[str, float]] = []
+    cal_partial_folds: list[dict[str, float]] = []
+    uncal_full_folds: list[dict[str, float]] = []
+    cal_full_folds: list[dict[str, float]] = []
+
+    uncal_y_all: list[NDArray[np.str_]] = []
+    uncal_p_all: list[NDArray[np.float64]] = []
+    cal_y_all: list[NDArray[np.str_]] = []
+    cal_p_all: list[NDArray[np.float64]] = []
+
+    for fold_idx, (train_idx, val_idx) in enumerate(skf.split(x_dev, y_dev)):
+        x_tr, y_tr = x_dev[train_idx], y_dev[train_idx]
+        x_va, y_va = x_dev[val_idx], y_dev[val_idx]
+        verify_no_leakage(x_tr, x_va)
+
+        x_tr_aug, y_tr_aug, groups = make_grouped_augmentation(x_tr, y_tr, seed=seed + fold_idx)
+        cal_splits = make_grouped_cv_splits(x_tr_aug, y_tr_aug, groups, n_splits=CAL_GROUP_FOLDS)
+
+        uncal = make_candidates(seed=seed)[model_name]
+        uncal.fit(x_tr_aug, y_tr_aug)
+
+        cal = CalibratedClassifierCV(
+            estimator=make_candidates(seed=seed)[model_name],
+            method="sigmoid",
+            cv=cal_splits,
+        )
+        cal.fit(x_tr_aug, y_tr_aug)
+
+        uncal_full_folds.append(
+            evaluate_predictions(y_va, uncal.predict(x_va), uncal.predict_proba(x_va), classes)
+        )
+        cal_full_folds.append(
+            evaluate_predictions(y_va, cal.predict(x_va), cal.predict_proba(x_va), classes)
+        )
+        uncal_partial_folds.append(
+            evaluate_partial_mode(uncal, x_va, y_va, classes, repeats=5, seed=seed + fold_idx)
+        )
+        cal_partial_folds.append(
+            evaluate_partial_mode(cal, x_va, y_va, classes, repeats=5, seed=seed + fold_idx)
+        )
+
+        rng = np.random.default_rng(seed + 500 + fold_idx)
+        for _ in range(5):
+            x_part = subsample_symptoms(x_va, min_symptoms=2, max_symptoms=5, rng=rng)
+            uncal_y_all.append(y_va)
+            uncal_p_all.append(np.asarray(uncal.predict_proba(x_part), dtype=np.float64))
+            cal_y_all.append(y_va)
+            cal_p_all.append(np.asarray(cal.predict_proba(x_part), dtype=np.float64))
+
+    return {
+        "uncalibrated": {
+            "cv_full": _aggregate_fold_metrics(uncal_full_folds)["mean"],
+            "cv_partial": _aggregate_fold_metrics(uncal_partial_folds)["mean"],
         },
-        "cv_partial": {
-            k: round(float(np.mean([m[k] for m in partial_scores])), 4) for k in partial_scores[0]
+        "calibrated_sigmoid": {
+            "cv_full": _aggregate_fold_metrics(cal_full_folds)["mean"],
+            "cv_partial": _aggregate_fold_metrics(cal_partial_folds)["mean"],
         },
+        "reliability_bins": {
+            "uncalibrated": _reliability_bins(
+                np.concatenate(uncal_y_all), np.vstack(uncal_p_all), classes
+            ),
+            "calibrated_sigmoid": _reliability_bins(
+                np.concatenate(cal_y_all), np.vstack(cal_p_all), classes
+            ),
+        },
+    }
+
+
+def evaluate_heldout_detailed(
+    estimator: Any,
+    x_test: NDArray[np.int64],
+    y_test: NDArray[np.str_],
+    classes: NDArray[np.str_],
+    seed: int = RANDOM_SEED,
+) -> dict[str, Any]:
+    """Run final frozen held-out test evaluation (full + 10-repeat partial + per-class + CM)."""
+    full_metrics = evaluate_predictions(
+        y_test,
+        estimator.predict(x_test),
+        np.asarray(estimator.predict_proba(x_test), dtype=np.float64),
+        classes,
+    )
+
+    rng = np.random.default_rng(seed + 100)
+    partial_repeats: list[dict[str, float]] = []
+    y_true_all: list[NDArray[np.str_]] = []
+    y_pred_all: list[NDArray[np.str_]] = []
+
+    for _ in range(PARTIAL_REPEATS):
+        x_part = subsample_symptoms(x_test, min_symptoms=2, max_symptoms=5, rng=rng)
+        y_pred = estimator.predict(x_part)
+        y_prob = np.asarray(estimator.predict_proba(x_part), dtype=np.float64)
+        partial_repeats.append(evaluate_predictions(y_test, y_pred, y_prob, classes))
+        y_true_all.append(y_test)
+        y_pred_all.append(y_pred)
+
+    y_true_cat = np.concatenate(y_true_all)
+    y_pred_cat = np.concatenate(y_pred_all)
+
+    report_dict: dict[str, Any] = classification_report(
+        y_true_cat,
+        y_pred_cat,
+        labels=classes,
+        output_dict=True,
+        zero_division=0,
+    )
+    per_class = [
+        {
+            "class": str(cls),
+            "precision": round(float(report_dict[str(cls)]["precision"]), 4),
+            "recall": round(float(report_dict[str(cls)]["recall"]), 4),
+            "f1": round(float(report_dict[str(cls)]["f1-score"]), 4),
+            "support": int(report_dict[str(cls)]["support"]),
+        }
+        for cls in classes
+    ]
+    cm = confusion_matrix(y_true_cat, y_pred_cat, labels=classes).tolist()
+
+    return {
+        "full": full_metrics,
+        "partial": _aggregate_fold_metrics(partial_repeats)["mean"],
+        "partial_per_class": per_class,
+        "partial_confusion_matrix": cm,
     }
 
 
@@ -210,7 +454,6 @@ def extract_feature_weights(
         mean_log_probs = np.mean(log_probs, axis=0, keepdims=True)
         return np.asarray(log_probs - mean_log_probs, dtype=np.float64)
 
-    # Fallback for tree ensembles: smoothed class-conditional log-odds lift per symptom.
     n_classes = len(classes)
     n_features = x_train.shape[1]
     weights = np.zeros((n_classes, n_features), dtype=np.float64)
@@ -224,12 +467,32 @@ def extract_feature_weights(
     return weights
 
 
+def _validate_trained_bundle(bundle: dict[str, Any]) -> None:
+    """Validate serialized bundle contract before atomically replacing production artifacts."""
+    model = bundle["model"]
+    symptom_ids = bundle["symptom_ids"]
+    classes = bundle["classes"]
+    weights = bundle["feature_weights"]
+
+    if list(map(str, model.classes_)) != classes:
+        raise RuntimeError("Estimator class ordering mismatch")
+    if weights.shape != (len(classes), len(symptom_ids)):
+        raise RuntimeError("Feature weight shape mismatch")
+
+    probe = np.zeros((1, len(symptom_ids)), dtype=np.int64)
+    probe[0, 0] = 1
+    probs = np.asarray(model.predict_proba(probe)[0], dtype=np.float64)
+    if not np.all(np.isfinite(probs)) or not np.isclose(np.sum(probs), 1.0, atol=1e-4):
+        raise RuntimeError("Invalid predicted probability distribution in bundle validation")
+
+
 def train_and_evaluate(
     processed_csv: Path = PROCESSED_CSV,
     symptoms_json: Path = SYMPTOMS_JSON,
     models_dir: Path = MODELS_DIR,
+    reports_dir: Path = REPORTS_DIR,
 ) -> dict[str, Any]:
-    """Train candidate models, select and calibrate the best, and save artifacts."""
+    """Train candidate models on dev CV, calibrate with grouped splits, and evaluate once."""
     if not processed_csv.is_file():
         raise FileNotFoundError(
             f"Processed dataset not found at {processed_csv}. Run scripts/prepare_data.py first."
@@ -244,69 +507,66 @@ def train_and_evaluate(
     symptoms_meta: list[dict[str, str]] = json.loads(symptoms_json.read_text(encoding="utf-8"))
     display_map = {item["id"]: item["display_name"] for item in symptoms_meta}
 
-    # Stratified holdout split on deduplicated rows (~25% -> 76 rows across 41 classes).
-    x_train, x_test, y_train, y_test = train_test_split(
+    # Stratified split on deduplicated rows: 228 dev / 76 held-out test.
+    x_dev, x_test, y_dev, y_test = train_test_split(
         x, y, test_size=0.25, stratify=y, random_state=RANDOM_SEED
     )
-    verify_no_leakage(x_train, x_test)
+    verify_no_leakage(x_dev, x_test)
 
-    x_train_aug, y_train_aug = augment_training_data(x_train, y_train, seed=RANDOM_SEED)
-
+    # 1. Model comparison strictly on dev 4-fold CV (zero test-set leakage).
     comparison: dict[str, Any] = {}
     for variant_name, use_aug in (("no_augmentation", False), ("with_augmentation", True)):
-        x_fit, y_fit = (x_train_aug, y_train_aug) if use_aug else (x_train, y_train)
         variant_results: dict[str, Any] = {}
-
-        for model_name, est in make_candidates(seed=RANDOM_SEED).items():
-            est.fit(x_fit, y_fit)
-            full_metrics = evaluate_predictions(
-                y_test, est.predict(x_test), est.predict_proba(x_test), classes
+        for model_name in make_candidates(seed=RANDOM_SEED):
+            variant_results[model_name] = evaluate_dev_cv(
+                model_name=model_name,
+                x_dev=x_dev,
+                y_dev=y_dev,
+                classes=classes,
+                augmented=use_aug,
+                seed=RANDOM_SEED,
             )
-            partial_metrics = evaluate_partial_mode(est, x_test, y_test, classes)
-            cv_metrics = evaluate_cv(model_name, x, y, classes, augmented=use_aug)
-            variant_results[model_name] = {
-                "holdout_full": full_metrics,
-                "holdout_partial": partial_metrics,
-                **cv_metrics,
-            }
         comparison[variant_name] = variant_results
 
-    # Pick winner among augmented candidates by holdout partial-symptom top-3 accuracy
-    # (tie-breaker: partial accuracy, then macro F1).
-    aug_results = comparison["with_augmentation"]
+    # Select winner strictly by dev CV partial-symptom macro F1 (primary metric).
+    aug_cv = comparison["with_augmentation"]
     best_name = max(
-        aug_results.keys(),
+        aug_cv.keys(),
         key=lambda name: (
-            aug_results[name]["holdout_partial"]["top3_accuracy"],
-            aug_results[name]["holdout_partial"]["accuracy"],
-            aug_results[name]["holdout_partial"]["macro_f1"],
+            aug_cv[name]["cv_partial"]["mean"]["macro_f1"],
+            aug_cv[name]["cv_partial"]["mean"]["top3_accuracy"],
+            aug_cv[name]["cv_partial"]["mean"]["accuracy"],
         ),
     )
 
-    # Compare uncalibrated vs calibrated on holdout split.
-    best_uncal = make_candidates(seed=RANDOM_SEED)[best_name]
-    best_uncal.fit(x_train_aug, y_train_aug)
-    uncal_partial = evaluate_partial_mode(best_uncal, x_test, y_test, classes)
-    uncal_full = evaluate_predictions(
-        y_test, best_uncal.predict(x_test), best_uncal.predict_proba(x_test), classes
+    # 2. Calibration evaluation strictly inside dev CV with grouped splits.
+    dev_calibration = evaluate_dev_calibration(best_name, x_dev, y_dev, classes, seed=RANDOM_SEED)
+
+    # 3. Frozen held-out evaluation on untouched x_test (fit on x_dev_aug only).
+    x_dev_aug, y_dev_aug, dev_groups = make_grouped_augmentation(x_dev, y_dev, seed=RANDOM_SEED)
+    aug_test_overlap = len(
+        {tuple(r.tolist()) for r in x_dev_aug}.intersection({tuple(r.tolist()) for r in x_test})
+    )
+    dev_cal_splits = make_grouped_cv_splits(
+        x_dev_aug, y_dev_aug, dev_groups, n_splits=CAL_GROUP_FOLDS
     )
 
-    calibrated_eval = CalibratedClassifierCV(
+    frozen_model = CalibratedClassifierCV(
         estimator=make_candidates(seed=RANDOM_SEED)[best_name],
         method="sigmoid",
-        cv=3,
+        cv=dev_cal_splits,
     )
-    calibrated_eval.fit(x_train_aug, y_train_aug)
-    cal_partial = evaluate_partial_mode(calibrated_eval, x_test, y_test, classes)
-    cal_full = evaluate_predictions(
-        y_test,
-        calibrated_eval.predict(x_test),
-        calibrated_eval.predict_proba(x_test),
-        classes,
+    frozen_model.fit(x_dev_aug, y_dev_aug)
+    heldout_eval = evaluate_heldout_detailed(
+        frozen_model, x_test, y_test, classes, seed=RANDOM_SEED
     )
 
-    # Refit final calibrated model + explainer base estimator on all 304 unique rows + augmentation.
-    x_all_aug, y_all_aug = augment_training_data(x, y, seed=RANDOM_SEED)
+    # 4. Refit final deployment artifact on all 304 unique rows + grouped augmentation.
+    x_all_aug, y_all_aug, all_groups = make_grouped_augmentation(x, y, seed=RANDOM_SEED)
+    all_cal_splits = make_grouped_cv_splits(
+        x_all_aug, y_all_aug, all_groups, n_splits=CAL_GROUP_FOLDS
+    )
+
     final_base = make_candidates(seed=RANDOM_SEED)[best_name]
     final_base.fit(x_all_aug, y_all_aug)
     feature_weights = extract_feature_weights(final_base, x_all_aug, y_all_aug, classes)
@@ -314,7 +574,7 @@ def train_and_evaluate(
     final_model = CalibratedClassifierCV(
         estimator=make_candidates(seed=RANDOM_SEED)[best_name],
         method="sigmoid",
-        cv=3,
+        cv=all_cal_splits,
     )
     final_model.fit(x_all_aug, y_all_aug)
 
@@ -322,50 +582,113 @@ def train_and_evaluate(
     dataset_hash = sha256_file(processed_csv)
 
     models_dir.mkdir(parents=True, exist_ok=True)
+    metadata: dict[str, Any] = {
+        "model_name": best_name,
+        "selection_metric": "dev_cv_partial.macro_f1",
+        "calibration_method": "sigmoid",
+        "calibration_cv": f"StratifiedGroupKFold(n_splits={CAL_GROUP_FOLDS})",
+        "training_date": training_date,
+        "python_version": platform.python_version(),
+        "sklearn_version": sklearn.__version__,
+        "pandas_version": pd.__version__,
+        "numpy_version": np.__version__,
+        "joblib_version": joblib.__version__,
+        "random_seed": RANDOM_SEED,
+        "dataset_sha256": dataset_hash,
+        "unique_rows": len(df),
+        "augmented_training_rows": len(x_all_aug),
+        "symptom_count": len(symptom_ids),
+        "disease_count": len(classes),
+    }
     bundle = {
         "model": final_model,
         "symptom_ids": symptom_ids,
         "symptom_display_names": [display_map[sid] for sid in symptom_ids],
         "classes": [str(c) for c in final_model.classes_],
         "feature_weights": feature_weights,
-        "metadata": {
-            "model_name": best_name,
-            "calibration_method": "sigmoid",
-            "training_date": training_date,
-            "sklearn_version": sklearn.__version__,
-            "dataset_sha256": dataset_hash,
-            "unique_rows": len(df),
-            "augmented_training_rows": len(x_all_aug),
-            "symptom_count": len(symptom_ids),
-            "disease_count": len(classes),
-        },
+        "metadata": metadata,
     }
-    joblib.dump(bundle, models_dir / "model.joblib", compress=3)
+    _validate_trained_bundle(bundle)
+
+    # Atomic save: validate temp file before overwriting production model.joblib.
+    with tempfile.NamedTemporaryFile(
+        dir=models_dir, prefix=".tmp_model_", suffix=".joblib", delete=False
+    ) as tmp_file:
+        tmp_model_path = Path(tmp_file.name)
+    joblib.dump(bundle, tmp_model_path, compress=3)
+    tmp_model_path.replace(models_dir / "model.joblib")
+
+    artifact_sha = sha256_file(models_dir / "model.joblib")[:16]
+    metadata["model_version"] = f"{best_name}:{artifact_sha}"
 
     metrics_payload: dict[str, Any] = {
-        "metadata": bundle["metadata"],
+        "metadata": metadata,
         "split": {
-            "train_unique_rows": len(x_train),
+            "strategy": "Stratified train/test split (75/25) on deduplicated rows + 4-fold dev CV",
+            "dev_unique_rows": len(x_dev),
             "test_unique_rows": len(x_test),
-            "train_augmented_rows": len(x_train_aug),
+            "dev_augmented_rows": len(x_dev_aug),
             "zero_leakage_verified": True,
+            "augmented_random_subset_collisions_with_test": aug_test_overlap,
             "partial_symptom_range": [2, 5],
             "partial_repeats": PARTIAL_REPEATS,
+            "augment_copies": AUGMENT_COPIES,
+            "augment_symptom_range": [2, 8],
         },
-        "model_comparison": comparison,
+        "selection_strategy": (
+            "Selected by dev 4-fold CV partial-symptom macro F1 (test set excluded)"
+        ),
+        "model_comparison_dev_cv": comparison,
         "selected_model": best_name,
-        "calibration_comparison": {
-            "uncalibrated": {"full": uncal_full, "partial": uncal_partial},
-            "calibrated_sigmoid": {"full": cal_full, "partial": cal_partial},
+        "calibration_comparison_dev_cv": {
+            "uncalibrated": dev_calibration["uncalibrated"],
+            "calibrated_sigmoid": dev_calibration["calibrated_sigmoid"],
+        },
+        "heldout_test_evaluation": {
+            "full": heldout_eval["full"],
+            "partial": heldout_eval["partial"],
+            "partial_per_class": heldout_eval["partial_per_class"],
+            "partial_confusion_matrix": heldout_eval["partial_confusion_matrix"],
+            "classes": [str(c) for c in classes],
         },
     }
     (models_dir / "metrics.json").write_text(
         json.dumps(metrics_payload, indent=2) + "\n", encoding="utf-8"
     )
 
-    print(json.dumps(metrics_payload, indent=2))
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    write_model_comparison_svg(comparison, reports_dir / "model_comparison.svg")
+    write_calibration_reliability_svg(
+        dev_calibration["reliability_bins"],
+        dev_calibration["uncalibrated"]["cv_partial"]["brier_score"],
+        dev_calibration["calibrated_sigmoid"]["cv_partial"]["brier_score"],
+        reports_dir / "calibration_reliability.svg",
+    )
+    write_per_class_summary_svg(
+        heldout_eval["partial_per_class"],
+        reports_dir / "per_class_summary.svg",
+    )
+    write_confusion_matrix_svg(
+        heldout_eval["partial_confusion_matrix"],
+        [str(c) for c in classes],
+        reports_dir / "confusion_matrix.svg",
+    )
+
+    print(
+        json.dumps(
+            {
+                "metadata": metadata,
+                "selected_model": best_name,
+                "calibration_comparison_dev_cv": metrics_payload["calibration_comparison_dev_cv"],
+                "heldout_full": heldout_eval["full"],
+                "heldout_partial": heldout_eval["partial"],
+            },
+            indent=2,
+        )
+    )
     model_size_kb = (models_dir / "model.joblib").stat().st_size / 1024
     print(f"\nSaved {models_dir / 'model.joblib'} ({model_size_kb:.1f} KB)")
+    print(f"Saved evaluation charts to {reports_dir}")
     return metrics_payload
 
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="Development CV Partial-Symptom Macro F1 (4-Fold Mean +/- SD)">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Development CV Partial-Symptom Macro F1 (4-Fold Mean +/- SD)</text>
+<line x1="80" y1="300.0" x2="700" y2="300.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="304.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.0</text>
+<line x1="80" y1="254.0" x2="700" y2="254.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="258.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.2</text>
+<line x1="80" y1="208.0" x2="700" y2="208.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="212.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.4</text>
+<line x1="80" y1="162.0" x2="700" y2="162.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="166.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.6</text>
+<line x1="80" y1="116.0" x2="700" y2="116.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="120.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.8</text>
+<line x1="80" y1="70.0" x2="700" y2="70.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="74.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">1.0</text>
+<rect x="121.3" y="155.8" width="56" height="144.2" rx="4" fill="#94a3b8"/>
+<line x1="149.3" y1="150.3" x2="149.3" y2="161.4" stroke="#0f172a" stroke-width="1.5"/>
+<text x="149.3" y="147.8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.627</text>
+<rect x="189.3" y="95.9" width="56" height="204.1" rx="4" fill="#0284c7"/>
+<line x1="217.3" y1="90.7" x2="217.3" y2="101.0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="217.3" y="87.9" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.888</text>
+<text x="183.3" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">BernoulliNB</text>
+<rect x="328.0" y="141.6" width="56" height="158.4" rx="4" fill="#94a3b8"/>
+<line x1="356.0" y1="138.0" x2="356.0" y2="145.3" stroke="#0f172a" stroke-width="1.5"/>
+<text x="356.0" y="133.6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.689</text>
+<rect x="396.0" y="102.1" width="56" height="197.9" rx="4" fill="#0284c7"/>
+<line x1="424.0" y1="97.9" x2="424.0" y2="106.2" stroke="#0f172a" stroke-width="1.5"/>
+<text x="424.0" y="94.1" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.861</text>
+<text x="390.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">LogisticRegression</text>
+<rect x="534.7" y="136.1" width="56" height="163.9" rx="4" fill="#94a3b8"/>
+<line x1="562.7" y1="128.4" x2="562.7" y2="143.8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="562.7" y="128.1" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.713</text>
+<rect x="602.7" y="112.2" width="56" height="187.8" rx="4" fill="#0284c7"/>
+<line x1="630.7" y1="105.5" x2="630.7" y2="118.9" stroke="#0f172a" stroke-width="1.5"/>
+<text x="630.7" y="104.2" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#0f172a">0.817</text>
+<text x="596.7" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">RandomForest</text>
+<rect x="460" y="22" width="14" height="14" rx="2" fill="#94a3b8"/><text x="480" y="33" font-family="system-ui, sans-serif" font-size="12" fill="#334155">No Augmentation</text><rect x="600" y="22" width="14" height="14" rx="2" fill="#0284c7"/><text x="620" y="33" font-family="system-ui, sans-serif" font-size="12" fill="#334155">2-8 Aug</text>
+</svg>

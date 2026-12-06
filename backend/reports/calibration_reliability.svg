@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" role="img" aria-label="Dev CV Partial-Symptom Calibration Reliability Curve">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Dev CV Partial-Symptom Calibration Reliability Curve</text>
+<rect x="80" y="70" width="300" height="300" fill="#f8fafc" stroke="#cbd5e1"/>
+<line x1="80" y1="370" x2="380" y2="70" stroke="#94a3b8" stroke-dasharray="5,5" stroke-width="1.5"/>
+<text x="80.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.0</text>
+<text x="72" y="374.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.0</text>
+<text x="140.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.2</text>
+<text x="72" y="314.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.2</text>
+<text x="200.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.4</text>
+<text x="72" y="254.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.4</text>
+<text x="260.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.6</text>
+<text x="72" y="194.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.6</text>
+<text x="320.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.8</text>
+<text x="72" y="134.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">0.8</text>
+<text x="380.0" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">1.0</text>
+<text x="72" y="74.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#475569">1.0</text>
+<circle cx="151.9" cy="254.6" r="4" fill="#f97316"/>
+<circle cx="186.3" cy="260.9" r="4" fill="#f97316"/>
+<circle cx="215.8" cy="197.8" r="4" fill="#f97316"/>
+<circle cx="243.9" cy="230.3" r="4" fill="#f97316"/>
+<circle cx="277.6" cy="184.3" r="4" fill="#f97316"/>
+<circle cx="304.6" cy="161.1" r="4" fill="#f97316"/>
+<circle cx="337.1" cy="101.4" r="4" fill="#f97316"/>
+<circle cx="375.5" cy="72.6" r="4" fill="#f97316"/>
+<polyline fill="none" stroke="#f97316" stroke-width="2.5" points="151.9,254.6 186.3,260.9 215.8,197.8 243.9,230.3 277.6,184.3 304.6,161.1 337.1,101.4 375.5,72.6"/>
+<circle cx="105.7" cy="370.0" r="4" fill="#0284c7"/>
+<circle cx="119.7" cy="327.1" r="4" fill="#0284c7"/>
+<circle cx="157.9" cy="244.2" r="4" fill="#0284c7"/>
+<circle cx="185.9" cy="226.8" r="4" fill="#0284c7"/>
+<circle cx="213.2" cy="241.4" r="4" fill="#0284c7"/>
+<circle cx="246.9" cy="208.5" r="4" fill="#0284c7"/>
+<circle cx="273.7" cy="164.4" r="4" fill="#0284c7"/>
+<circle cx="308.1" cy="126.0" r="4" fill="#0284c7"/>
+<circle cx="334.4" cy="73.6" r="4" fill="#0284c7"/>
+<polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="105.7,370.0 119.7,327.1 157.9,244.2 185.9,226.8 213.2,241.4 246.9,208.5 273.7,164.4 308.1,126.0 334.4,73.6"/>
+<text x="230.0" y="410" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Mean Predicted Top-Class Confidence</text>
+<text x="410" y="130" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#f97316">Uncalibrated (Brier=0.1571)</text>
+<text x="410" y="155" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0284c7">Sigmoid Cal (Brier=0.1847)</text>
+<text x="410" y="185" font-family="system-ui, sans-serif" font-size="11" fill="#64748b">Dashed = perfect calibration</text>
+</svg>

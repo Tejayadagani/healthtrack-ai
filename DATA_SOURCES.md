@@ -21,3 +21,4 @@
 3. Spacing and spelling inconsistencies in column headers (`spotting_ urination`, `foul_smell_of urine`, `dischromic _patches`, `cold_hands_and_feets`, `swollen_extremeties`, `scurring`, `toxic_look_(typhos)`).
 4. Whitespace and spelling inconsistencies in target labels (`Diabetes `, `Hypertension `, `(vertigo) Paroymsal  Positional Vertigo`, `Dimorphic hemmorhoids(piles)`, `Osteoarthristis`, `Peptic ulcer diseae`, `hepatitis A`).
 5. Massive exact row duplication: 4,616 of 4,920 raw rows are exact duplicates, leaving 304 unique profiles (5–10 per condition).
+6. Independent test overlap: 41 of 42 rows (97.6%) in `Testing.csv` match `Training.csv` verbatim, so `Testing.csv` cannot serve as an independent evaluation set.
