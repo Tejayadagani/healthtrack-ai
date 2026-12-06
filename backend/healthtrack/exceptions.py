@@ -22,7 +22,7 @@ class InputTooLongError(HealthTrackError):
 
 
 class NoPredictionError(HealthTrackError):
-    """Raised when no prediction can be made from the provided symptoms."""
+    """Raised when no positive recognised symptoms exist (input-level 422 failure)."""
 
     def __init__(
         self,
@@ -34,7 +34,26 @@ class NoPredictionError(HealthTrackError):
 
 
 class ModelNotLoadedError(HealthTrackError):
-    """Raised when the ML model artifact is missing or failed to load."""
+    """Raised when the ML model artifact is missing, corrupted, or uninitialized (503)."""
 
     def __init__(self, message: str = PREDICTION_UNAVAILABLE_MESSAGE) -> None:
+        super().__init__(message)
+
+
+class PredictionFailedError(HealthTrackError):
+    """Raised when classifier inference fails unexpectedly at runtime (500)."""
+
+    def __init__(self, message: str = PREDICTION_UNAVAILABLE_MESSAGE) -> None:
+        super().__init__(message)
+
+
+class ModelVersionMismatchError(HealthTrackError):
+    """Raised when a client attempts to save a prediction from a stale model version (409)."""
+
+    def __init__(
+        self,
+        message: str = (
+            "The prediction model was updated. Please refresh your prediction before saving."
+        ),
+    ) -> None:
         super().__init__(message)

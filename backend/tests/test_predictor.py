@@ -11,6 +11,7 @@ from healthtrack.exceptions import (
     PREDICTION_UNAVAILABLE_MESSAGE,
     ModelNotLoadedError,
     NoPredictionError,
+    PredictionFailedError,
 )
 from healthtrack.services.predictor import SymptomPredictor
 
@@ -87,4 +88,17 @@ def test_missing_model_raises_model_not_loaded_error(tmp_path: Path) -> None:
 
     with pytest.raises(ModelNotLoadedError) as exc_info:
         predictor.predict("fever, cough")
+    assert str(exc_info.value) == PREDICTION_UNAVAILABLE_MESSAGE
+
+
+def test_classifier_runtime_error_raises_prediction_failed_error(
+    loaded_predictor: SymptomPredictor,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken_proba(_x: object) -> object:
+        raise ValueError("unexpected numpy error")
+
+    monkeypatch.setattr(loaded_predictor._model, "predict_proba", broken_proba)
+    with pytest.raises(PredictionFailedError) as exc_info:
+        loaded_predictor.predict("itching, skin rash")
     assert str(exc_info.value) == PREDICTION_UNAVAILABLE_MESSAGE

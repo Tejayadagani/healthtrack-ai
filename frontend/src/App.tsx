@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Activity } from 'lucide-react';
 import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from '@/components/ui/toast';
+import { ApiClientError } from '@/api/client';
 import { Home, type StoredPredictionState } from '@/pages/Home';
 import { Results } from '@/pages/Results';
 import { Saved } from '@/pages/Saved';
@@ -86,7 +87,15 @@ export function App() {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: 1 },
+          queries: {
+            retry: (failureCount, error) => {
+              if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) {
+                return false;
+              }
+              return failureCount < 1;
+            },
+          },
+          mutations: { retry: false },
         },
       }),
   );

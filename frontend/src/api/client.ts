@@ -52,7 +52,10 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
-    let detail = PREDICTION_UNAVAILABLE_MESSAGE;
+    let detail =
+      path === '/api/predict'
+        ? PREDICTION_UNAVAILABLE_MESSAGE
+        : `Request failed (HTTP ${response.status}). Please try again.`;
     let errorCode = 'api_error';
     let hint: string | undefined;
     try {

@@ -18,8 +18,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy.exc import SQLAlchemyError
 
-from healthtrack.api import limiter, routes_health, routes_predict, routes_results, routes_symptoms
+from healthtrack.api import (
+    limiter,
+    routes_health,
+    routes_predict,
+    routes_results,
+    routes_symptoms,
+    set_predict_rate_limit,
+)
 from healthtrack.config import Settings
 from healthtrack.db.session import create_db_engine, create_session_factory, init_db
 from healthtrack.exceptions import (
@@ -28,7 +36,9 @@ from healthtrack.exceptions import (
     EmptySymptomsError,
     InputTooLongError,
     ModelNotLoadedError,
+    ModelVersionMismatchError,
     NoPredictionError,
+    PredictionFailedError,
 )
 from healthtrack.schemas import ErrorResponse
 from healthtrack.services.predictor import SymptomPredictor
@@ -88,11 +98,38 @@ def _register_exception_handlers(app: FastAPI) -> None:
     async def handle_validation_error(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
-        if request.url.path == "/api/predict":
+        errors = exc.errors()
+        first_err = errors[0] if errors else {}
+        err_type = str(first_err.get("type", ""))
+        err_loc = tuple(first_err.get("loc", ()))
+
+        if err_type == "json_invalid":
+            body = ErrorResponse(detail="Invalid JSON request body", error_code="invalid_json")
+        elif err_type == "missing" and err_loc == ("body",):
+            body = ErrorResponse(detail="Request body is required", error_code="missing_body")
+        elif request.url.path == "/api/predict":
+            if err_type == "missing" and err_loc == ("body", "symptoms"):
+                body = ErrorResponse(detail=EMPTY_SYMPTOMS_MESSAGE, error_code="empty_symptoms")
+            elif "type" in err_type:
+                body = ErrorResponse(
+                    detail="Symptoms must be a string or list of symptom strings",
+                    error_code="invalid_symptom_type",
+                )
+            else:
+                body = ErrorResponse(
+                    detail="Invalid symptom request payload",
+                    error_code="validation_error",
+                )
+        elif err_loc == ("body", "symptoms_input") and err_type == "string_too_short":
             body = ErrorResponse(detail=EMPTY_SYMPTOMS_MESSAGE, error_code="empty_symptoms")
+        elif err_loc == ("body", "symptoms_input") and err_type == "string_too_long":
+            body = ErrorResponse(
+                detail="Input must be at most 500 characters",
+                error_code="input_too_long",
+            )
         else:
-            detail = exc.errors()[0].get("msg", "Invalid request") if exc.errors() else "Invalid"
-            body = ErrorResponse(detail=str(detail), error_code="validation_error")
+            body = ErrorResponse(detail="Invalid request payload", error_code="validation_error")
+
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=body.model_dump(exclude_none=True),
@@ -100,14 +137,14 @@ def _register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(NoPredictionError)
     async def handle_no_prediction(_request: Request, exc: NoPredictionError) -> JSONResponse:
-        logger.warning("Prediction unavailable: no positive recognised symptoms")
+        logger.warning("Prediction rejected: no positive recognised symptoms")
         body = ErrorResponse(
             detail=str(exc),
             error_code="prediction_unavailable",
             hint=exc.hint,
         )
         return JSONResponse(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=body.model_dump(exclude_none=True),
         )
 
@@ -120,8 +157,43 @@ def _register_exception_handlers(app: FastAPI) -> None:
             content=body.model_dump(exclude_none=True),
         )
 
+    @app.exception_handler(PredictionFailedError)
+    async def handle_prediction_failed(
+        _request: Request, exc: PredictionFailedError
+    ) -> JSONResponse:
+        logger.error("Prediction failed unexpectedly during inference")
+        body = ErrorResponse(detail=str(exc), error_code="prediction_unavailable")
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content=body.model_dump(exclude_none=True),
+        )
+
+    @app.exception_handler(ModelVersionMismatchError)
+    async def handle_version_mismatch(
+        _request: Request, exc: ModelVersionMismatchError
+    ) -> JSONResponse:
+        body = ErrorResponse(detail=str(exc), error_code="model_version_mismatch")
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=body.model_dump(exclude_none=True),
+        )
+
+    @app.exception_handler(SQLAlchemyError)
+    async def handle_database_error(_request: Request, _exc: SQLAlchemyError) -> JSONResponse:
+        logger.exception("Database operation failed")
+        body = ErrorResponse(detail="Database request failed", error_code="database_error")
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content=body.model_dump(exclude_none=True),
+        )
+
     @app.exception_handler(RateLimitExceeded)
-    async def handle_rate_limit(_request: Request, _exc: RateLimitExceeded) -> JSONResponse:
+    async def handle_rate_limit(_request: Request, exc: RateLimitExceeded) -> JSONResponse:
+        retry_after = 60
+        if exc.limit is not None:
+            granularity = getattr(exc.limit.limit, "GRANULARITY", None)
+            if granularity is not None:
+                retry_after = max(1, int(granularity.seconds))
         body = ErrorResponse(
             detail="Too many requests. Please try again in a moment.",
             error_code="rate_limited",
@@ -129,6 +201,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             content=body.model_dump(exclude_none=True),
+            headers={"Retry-After": str(retry_after)},
         )
 
     @app.exception_handler(Exception)
@@ -140,7 +213,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
                 error_code="prediction_unavailable",
             )
             return JSONResponse(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 content=body.model_dump(exclude_none=True),
             )
         body = ErrorResponse(
@@ -209,6 +282,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.predictor = predictor
     app.state.session_factory = session_factory
     app.state.limiter = limiter
+    set_predict_rate_limit(cfg.rate_limit_predict)
 
     if cfg.session_secret.strip():
         app.state.session_secret_bytes = hashlib.sha256(

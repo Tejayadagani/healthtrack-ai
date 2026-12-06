@@ -135,7 +135,7 @@ def test_model_version_mismatch_returns_409_and_unrecognised_fails_safely(
     assert "refresh" in mismatch.json()["detail"].lower()
 
     unrec = client.post("/api/results", json={"symptoms_input": "xyzabc_not_a_symptom"})
-    assert unrec.status_code == 503
+    assert unrec.status_code == 422
     assert client.get("/api/results").json() == []
 
 

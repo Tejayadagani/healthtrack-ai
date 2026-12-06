@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ConditionCard } from '@/components/ConditionCard';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
+import { ErrorAlert } from '@/components/ErrorAlert';
 import { UrgentBanner } from '@/components/UrgentBanner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -132,6 +133,8 @@ export function Results({ latestPrediction }: ResultsProps) {
           </Link>
         </div>
       </div>
+
+      {saveMutation.isError && <ErrorAlert message={saveMutation.error.message} />}
 
       {((result.negated && result.negated.length > 0) ||
         (result.ambiguous && result.ambiguous.length > 0) ||

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 
 class PredictRequest(BaseModel):
     """Request body for POST /api/predict."""
 
-    symptoms: str | list[str]
+    symptoms: StrictStr | list[StrictStr]
 
 
 class ConditionPrediction(BaseModel):
@@ -52,8 +52,8 @@ class SymptomItem(BaseModel):
 class SaveResultRequest(BaseModel):
     """Authoritative save payload; predictions are always recomputed server-side."""
 
-    symptoms_input: str = Field(min_length=1, max_length=500)
-    model_version: str | None = Field(default=None, max_length=128)
+    symptoms_input: StrictStr = Field(min_length=1, max_length=500)
+    model_version: StrictStr | None = Field(default=None, max_length=128)
 
 
 class SavedResultResponse(BaseModel):

@@ -5,10 +5,15 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
+from healthtrack.api import get_predict_rate_limit, limiter
 from healthtrack.api.session_cookie import get_or_issue_session_id, get_valid_session_id
 from healthtrack.db.repositories import SavedResultRepository
 from healthtrack.db.session import get_db
-from healthtrack.exceptions import PREDICTION_UNAVAILABLE_MESSAGE, ModelNotLoadedError
+from healthtrack.exceptions import (
+    PREDICTION_UNAVAILABLE_MESSAGE,
+    ModelNotLoadedError,
+    ModelVersionMismatchError,
+)
 from healthtrack.schemas import SavedResultResponse, SaveResultRequest
 from healthtrack.services.predictor import SymptomPredictor
 
@@ -16,6 +21,7 @@ router = APIRouter(prefix="/api/results", tags=["results"])
 
 
 @router.post("", response_model=SavedResultResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit(get_predict_rate_limit)
 def save_result(
     request: Request,
     response: Response,
@@ -28,12 +34,7 @@ def save_result(
         raise ModelNotLoadedError(PREDICTION_UNAVAILABLE_MESSAGE)
 
     if payload.model_version is not None and payload.model_version != predictor.model_version:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                "The prediction model was updated. Please refresh your prediction before saving."
-            ),
-        )
+        raise ModelVersionMismatchError()
 
     recomputed = predictor.predict(payload.symptoms_input)
     session_id = get_or_issue_session_id(request, response)

@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 from healthtrack.exceptions import (
     PREDICTION_UNAVAILABLE_MESSAGE,
     ModelNotLoadedError,
-    NoPredictionError,
+    PredictionFailedError,
 )
 from healthtrack.schemas import ConditionPrediction, SymptomItem
 from healthtrack.services.explainer import explain_condition
@@ -93,14 +93,31 @@ class SymptomPredictor:
 
         try:
             artifact_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()[:16]
-            bundle: dict[str, Any] = joblib.load(model_path)
-            self._model = bundle["model"]
-            self._symptom_ids = list(bundle["symptom_ids"])
+            bundle = joblib.load(model_path)
+            if not isinstance(bundle, dict):
+                raise ValueError("Model artifact must be a mapping")
+
+            model = bundle["model"]
+            if not hasattr(model, "predict_proba"):
+                raise ValueError("Loaded estimator lacks predict_proba")
+
+            symptom_ids = list(bundle["symptom_ids"])
             display_names = list(bundle["symptom_display_names"])
-            self._classes = [str(c) for c in bundle["classes"]]
-            self._feature_weights = np.asarray(bundle["feature_weights"], dtype=np.float64)
-            metadata = bundle.get("metadata", {})
-            self._model_name = str(metadata.get("model_name", "unknown"))
+            classes = [str(c) for c in bundle["classes"]]
+            feature_weights = np.asarray(bundle["feature_weights"], dtype=np.float64)
+            metadata = bundle["metadata"]
+            if not isinstance(metadata, dict) or not str(metadata.get("model_name", "")).strip():
+                raise ValueError("Missing required model metadata")
+            if not symptom_ids or len(symptom_ids) != len(display_names) or len(classes) < 3:
+                raise ValueError("Invalid symptom vocabulary or class list in model artifact")
+            if feature_weights.shape != (len(classes), len(symptom_ids)):
+                raise ValueError("Feature weight matrix shape mismatch in model artifact")
+
+            self._model = model
+            self._symptom_ids = symptom_ids
+            self._classes = classes
+            self._feature_weights = feature_weights
+            self._model_name = str(metadata["model_name"]).strip()
             self._model_version = f"{self._model_name}:{artifact_sha}"
 
             self._symptom_to_index = {sid: idx for idx, sid in enumerate(self._symptom_ids)}
@@ -149,7 +166,7 @@ class SymptomPredictor:
             probs = np.asarray(self._model.predict_proba(features)[0], dtype=np.float64)
         except Exception as exc:
             logger.exception("Model inference failed")
-            raise NoPredictionError(PREDICTION_UNAVAILABLE_MESSAGE) from exc
+            raise PredictionFailedError(PREDICTION_UNAVAILABLE_MESSAGE) from exc
 
         k = min(max(top_k, 3), len(self._classes))
         top_indices = np.argsort(probs)[::-1][:k]

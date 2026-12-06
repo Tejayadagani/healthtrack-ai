@@ -4,22 +4,26 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
-from healthtrack.api import limiter
+from healthtrack.api import get_predict_rate_limit, limiter
 from healthtrack.config import Settings
-from healthtrack.schemas import PredictRequest, PredictResponse
+from healthtrack.schemas import ErrorResponse, PredictRequest, PredictResponse
 from healthtrack.services.predictor import SymptomPredictor
 from healthtrack.services.summary import generate_plain_language_summary
 
 router = APIRouter(prefix="/api", tags=["predict"])
 
 
-def _get_rate_limit() -> str:
-    """Default rate limit string; overridden via app state settings when configured."""
-    return "30/minute"
-
-
-@router.post("/predict", response_model=PredictResponse)
-@limiter.limit(_get_rate_limit)
+@router.post(
+    "/predict",
+    response_model=PredictResponse,
+    responses={
+        422: {"model": ErrorResponse, "description": "Validation or no-prediction input error"},
+        429: {"model": ErrorResponse, "description": "Rate limit exceeded"},
+        500: {"model": ErrorResponse, "description": "Unexpected prediction failure"},
+        503: {"model": ErrorResponse, "description": "Model unavailable"},
+    },
+)
+@limiter.limit(get_predict_rate_limit)
 def predict_conditions(request: Request, payload: PredictRequest) -> PredictResponse:
     """Validate symptoms and return top predicted conditions with explanations."""
     predictor: SymptomPredictor = request.app.state.predictor
