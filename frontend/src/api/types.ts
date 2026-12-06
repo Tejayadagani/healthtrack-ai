@@ -13,6 +13,8 @@ export interface AISummary {
 export interface PredictResponse {
   conditions: ConditionPrediction[];
   unrecognised: string[];
+  negated?: string[];
+  ambiguous?: string[];
   urgent: boolean;
   disclaimer: string;
   model_version: string;

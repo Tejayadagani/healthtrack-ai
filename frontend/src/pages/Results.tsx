@@ -98,6 +98,10 @@ export function Results({ latestPrediction }: ResultsProps) {
           <p className="mt-1 text-sm text-muted-foreground">
             Entered symptoms: <span className="font-medium text-foreground">{symptomsInput}</span>
           </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Learning-dataset similarity scores only — not a medical diagnosis or emergency
+            clearance.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -129,15 +133,26 @@ export function Results({ latestPrediction }: ResultsProps) {
         </div>
       </div>
 
-      {result.unrecognised.length > 0 && (
+      {((result.negated && result.negated.length > 0) ||
+        (result.ambiguous && result.ambiguous.length > 0) ||
+        result.unrecognised.length > 0) && (
         <Alert variant="warning">
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
-              <AlertTitle>Some terms were not recognised</AlertTitle>
-              <AlertDescription>
-                Ignored unrecognised terms: {result.unrecognised.join(', ')}. Predictions below are
-                based on the recognised symptoms.
+              <AlertTitle>Symptom parsing notes</AlertTitle>
+              <AlertDescription className="space-y-1">
+                {result.negated && result.negated.length > 0 && (
+                  <p>Excluded negated terms: {result.negated.join(', ')}.</p>
+                )}
+                {result.ambiguous && result.ambiguous.length > 0 && (
+                  <p>
+                    Needs clarification (excluded from prediction): {result.ambiguous.join(', ')}.
+                  </p>
+                )}
+                {result.unrecognised.length > 0 && (
+                  <p>Ignored unrecognised terms: {result.unrecognised.join(', ')}.</p>
+                )}
               </AlertDescription>
             </div>
           </div>

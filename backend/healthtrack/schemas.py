@@ -34,6 +34,8 @@ class PredictResponse(BaseModel):
 
     conditions: list[ConditionPrediction]
     unrecognised: list[str] = Field(default_factory=list)
+    negated: list[str] = Field(default_factory=list)
+    ambiguous: list[str] = Field(default_factory=list)
     urgent: bool = False
     disclaimer: str
     model_version: str = ""
@@ -82,3 +84,4 @@ class ErrorResponse(BaseModel):
 
     detail: str
     error_code: str
+    hint: str | None = None

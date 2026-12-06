@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ApiClientError } from '@/api/client';
 import type { PredictResponse } from '@/api/types';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 import { ErrorAlert } from '@/components/ErrorAlert';
@@ -63,6 +64,9 @@ export function Home({ onPredictionComplete }: HomeProps) {
       {predictMutation.isError && (
         <ErrorAlert
           message={predictMutation.error.message}
+          hint={
+            predictMutation.error instanceof ApiClientError ? predictMutation.error.hint : undefined
+          }
           onRetry={() => {
             if (lastSubmitted) {
               runPrediction(lastSubmitted);

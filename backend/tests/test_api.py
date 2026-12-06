@@ -97,3 +97,42 @@ def test_predict_unexpected_exception_returns_safe_message(
         "error_code": "prediction_unavailable",
     }
     assert "sensitive internal trace" not in resp2.text
+
+
+def test_predict_negation_and_save_consistency(client: TestClient) -> None:
+    # Negated-only input returns exact prediction_unavailable message and cannot be saved.
+    neg_resp = client.post("/api/predict", json={"symptoms": "without chest pain"})
+    assert neg_resp.status_code == 503
+    assert neg_resp.json()["detail"] == PREDICTION_UNAVAILABLE_MESSAGE
+    assert "hint" in neg_resp.json()
+
+    save_neg = client.post("/api/results", json={"symptoms_input": "without chest pain"})
+    assert save_neg.status_code == 503
+    assert client.get("/api/results").json() == []
+
+    # Mixed negation + positive red flag ("no chest pain but shortness of breath").
+    mixed = client.post(
+        "/api/predict",
+        json={"symptoms": "no chest pain but shortness of breath"},
+    )
+    assert mixed.status_code == 200
+    mixed_data = mixed.json()
+    assert mixed_data["urgent"] is True
+    assert mixed_data["negated"] == ["chest pain"]
+
+    # Body ache maps cleanly to Muscle pain, consistent between predict and save.
+    body_ache = client.post("/api/predict", json={"symptoms": "fever, cough, body ache"})
+    assert body_ache.status_code == 200
+    body_data = body_ache.json()
+    assert body_data["unrecognised"] == []
+
+    saved = client.post(
+        "/api/results",
+        json={
+            "symptoms_input": "fever, cough, body ache",
+            "model_version": body_data["model_version"],
+        },
+    )
+    assert saved.status_code == 201
+    assert saved.json()["conditions"] == body_data["conditions"]
+    assert saved.json()["urgent"] == body_data["urgent"]

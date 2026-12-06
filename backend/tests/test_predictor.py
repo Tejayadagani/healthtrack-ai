@@ -1,4 +1,4 @@
-"""Tests for SymptomPredictor, explainer, and red-flag detection."""
+"""Tests for SymptomPredictor, explainer, negation safety, and red-flag detection."""
 
 from __future__ import annotations
 
@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 
 from healthtrack.config import BACKEND_DIR
-from healthtrack.exceptions import PREDICTION_UNAVAILABLE_MESSAGE, ModelNotLoadedError
+from healthtrack.exceptions import (
+    PREDICTION_UNAVAILABLE_MESSAGE,
+    ModelNotLoadedError,
+    NoPredictionError,
+)
 from healthtrack.services.predictor import SymptomPredictor
 
 
@@ -29,7 +33,6 @@ def test_predictor_returns_sorted_valid_probabilities(loaded_predictor: SymptomP
     confidences = [c.confidence for c in result.conditions]
     assert all(0.0 <= score <= 1.0 for score in confidences)
     assert confidences == sorted(confidences, reverse=True)
-    # Top 5 probabilities + remaining tail sum <= ~1.01 and > 0.90 here.
     assert 0.85 <= sum(confidences) <= 1.01
     assert len(result.conditions[0].explanation) > 0
 
@@ -42,6 +45,8 @@ def test_predictor_returns_sorted_valid_probabilities(loaded_predictor: SymptomP
         "weakness of one side, headache",
         "loss of consciousness",
         "severe headache and vomiting",
+        "no chest pain but shortness of breath",
+        "no fever, chest pain",
     ],
 )
 def test_red_flags_trigger_urgent_flag(
@@ -50,6 +55,29 @@ def test_red_flags_trigger_urgent_flag(
 ) -> None:
     result = loaded_predictor.predict(urgent_input)
     assert result.urgent is True
+
+
+def test_negated_red_flags_do_not_trigger_urgent_warning(
+    loaded_predictor: SymptomPredictor,
+) -> None:
+    with pytest.raises(NoPredictionError) as exc_info:
+        loaded_predictor.predict("no chest pain")
+    assert str(exc_info.value) == PREDICTION_UNAVAILABLE_MESSAGE
+
+    # Mixed: negated chest pain + positive cough should predict without urgent=True.
+    result = loaded_predictor.predict("no chest pain, cough")
+    assert result.urgent is False
+    assert result.negated == ["chest pain"]
+    assert "Chest pain" not in result.conditions[0].explanation
+
+
+def test_negated_fever_plus_cough_excludes_high_fever(
+    loaded_predictor: SymptomPredictor,
+) -> None:
+    result = loaded_predictor.predict("no high fever, cough")
+    assert result.negated == ["high fever"]
+    for cond in result.conditions:
+        assert "High fever" not in cond.explanation
 
 
 def test_missing_model_raises_model_not_loaded_error(tmp_path: Path) -> None:

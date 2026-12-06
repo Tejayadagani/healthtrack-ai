@@ -1,4 +1,4 @@
-"""Red-flag symptom detection for urgent medical care warnings."""
+"""Red-flag symptom detection evaluated strictly on positively asserted symptoms."""
 
 from __future__ import annotations
 
@@ -11,23 +11,18 @@ RED_FLAG_SYMPTOM_IDS: frozenset[str] = frozenset(
     }
 )
 
-RED_FLAG_PHRASES: tuple[str, ...] = (
-    "chest pain",
-    "breathlessness",
-    "shortness of breath",
-    "weakness of one side",
-    "weakness of one body side",
-    "loss of consciousness",
-)
 
-
-def is_urgent_symptom_set(matched_ids: list[str], cleaned_raw_text: str) -> bool:
-    """Return True if any red-flag symptom or severe headache with vomiting is present."""
+def is_urgent_symptom_set(
+    matched_ids: list[str],
+    positive_tokens: list[str],
+) -> bool:
+    """Return True if any positive red-flag symptom or severe headache+vomiting exists."""
     matched_set = set(matched_ids)
     if matched_set.intersection(RED_FLAG_SYMPTOM_IDS):
         return True
 
-    if any(phrase in cleaned_raw_text for phrase in RED_FLAG_PHRASES):
-        return True
-
-    return "headache" in matched_set and "vomiting" in matched_set and "severe" in cleaned_raw_text
+    return (
+        "headache" in matched_set
+        and "vomiting" in matched_set
+        and any("severe" in token for token in positive_tokens)
+    )

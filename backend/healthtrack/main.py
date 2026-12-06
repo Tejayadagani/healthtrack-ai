@@ -73,7 +73,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         body = ErrorResponse(detail=str(exc), error_code="empty_symptoms")
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(InputTooLongError)
@@ -81,7 +81,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         body = ErrorResponse(detail=str(exc), error_code="input_too_long")
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(RequestValidationError)
@@ -95,16 +95,20 @@ def _register_exception_handlers(app: FastAPI) -> None:
             body = ErrorResponse(detail=str(detail), error_code="validation_error")
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(NoPredictionError)
     async def handle_no_prediction(_request: Request, exc: NoPredictionError) -> JSONResponse:
-        logger.warning("Prediction unavailable: no recognised symptoms")
-        body = ErrorResponse(detail=str(exc), error_code="prediction_unavailable")
+        logger.warning("Prediction unavailable: no positive recognised symptoms")
+        body = ErrorResponse(
+            detail=str(exc),
+            error_code="prediction_unavailable",
+            hint=exc.hint,
+        )
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(ModelNotLoadedError)
@@ -113,7 +117,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         body = ErrorResponse(detail=str(exc), error_code="prediction_unavailable")
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(RateLimitExceeded)
@@ -124,7 +128,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
     @app.exception_handler(Exception)
@@ -137,7 +141,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
             )
             return JSONResponse(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                content=body.model_dump(),
+                content=body.model_dump(exclude_none=True),
             )
         body = ErrorResponse(
             detail="An unexpected error occurred",
@@ -145,7 +149,7 @@ def _register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=body.model_dump(),
+            content=body.model_dump(exclude_none=True),
         )
 
 

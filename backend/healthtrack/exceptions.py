@@ -24,8 +24,13 @@ class InputTooLongError(HealthTrackError):
 class NoPredictionError(HealthTrackError):
     """Raised when no prediction can be made from the provided symptoms."""
 
-    def __init__(self, message: str = PREDICTION_UNAVAILABLE_MESSAGE) -> None:
+    def __init__(
+        self,
+        message: str = PREDICTION_UNAVAILABLE_MESSAGE,
+        hint: str | None = None,
+    ) -> None:
         super().__init__(message)
+        self.hint = hint
 
 
 class ModelNotLoadedError(HealthTrackError):

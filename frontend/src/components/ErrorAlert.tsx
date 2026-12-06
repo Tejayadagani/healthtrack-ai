@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 
 interface ErrorAlertProps {
   message: string;
+  hint?: string;
   onRetry?: () => void;
 }
 
-export function ErrorAlert({ message, onRetry }: ErrorAlertProps) {
+export function ErrorAlert({ message, hint, onRetry }: ErrorAlertProps) {
   return (
     <Alert variant="destructive" role="alert" aria-live="assertive" className="my-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -15,7 +16,10 @@ export function ErrorAlert({ message, onRetry }: ErrorAlertProps) {
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
             <AlertTitle>Something went wrong</AlertTitle>
-            <AlertDescription>{message}</AlertDescription>
+            <AlertDescription>
+              <p>{message}</p>
+              {hint && <p className="mt-1 text-xs opacity-90">{hint}</p>}
+            </AlertDescription>
           </div>
         </div>
         {onRetry && (

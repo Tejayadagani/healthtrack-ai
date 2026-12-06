@@ -29,6 +29,8 @@ def predict_conditions(request: Request, payload: PredictRequest) -> PredictResp
     return PredictResponse(
         conditions=result.conditions,
         unrecognised=result.unrecognised,
+        negated=result.negated or [],
+        ambiguous=result.ambiguous or [],
         urgent=result.urgent,
         disclaimer=result.disclaimer,
         model_version=predictor.model_version,

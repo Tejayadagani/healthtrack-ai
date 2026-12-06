@@ -11,16 +11,23 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly errorCode: string;
   readonly isNetworkError: boolean;
+  readonly hint?: string;
 
   constructor(
     message: string,
-    options: { status?: number; errorCode?: string; isNetworkError?: boolean } = {},
+    options: {
+      status?: number;
+      errorCode?: string;
+      isNetworkError?: boolean;
+      hint?: string;
+    } = {},
   ) {
     super(message);
     this.name = 'ApiClientError';
     this.status = options.status ?? 0;
     this.errorCode = options.errorCode ?? 'unknown_error';
     this.isNetworkError = options.isNetworkError ?? false;
+    this.hint = options.hint;
   }
 }
 
@@ -47,18 +54,26 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     let detail = PREDICTION_UNAVAILABLE_MESSAGE;
     let errorCode = 'api_error';
+    let hint: string | undefined;
     try {
-      const payload = (await response.json()) as { detail?: string; error_code?: string };
+      const payload = (await response.json()) as {
+        detail?: string;
+        error_code?: string;
+        hint?: string;
+      };
       if (typeof payload.detail === 'string' && payload.detail.trim()) {
         detail = payload.detail;
       }
       if (typeof payload.error_code === 'string') {
         errorCode = payload.error_code;
       }
+      if (typeof payload.hint === 'string' && payload.hint.trim()) {
+        hint = payload.hint;
+      }
     } catch {
       // Fall back to safe message when response is not JSON.
     }
-    throw new ApiClientError(detail, { status: response.status, errorCode });
+    throw new ApiClientError(detail, { status: response.status, errorCode, hint });
   }
 
   if (response.status === 204) {

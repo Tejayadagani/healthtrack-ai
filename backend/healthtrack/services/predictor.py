@@ -38,6 +38,8 @@ class PredictionOutput:
     conditions: list[ConditionPrediction]
     unrecognised: list[str]
     urgent: bool
+    negated: list[str] | None = None
+    ambiguous: list[str] | None = None
     disclaimer: str = DISCLAIMER_TEXT
 
 
@@ -167,9 +169,11 @@ class SymptomPredictor:
             for idx in top_indices
         ]
 
-        urgent = is_urgent_symptom_set(normalized.matched_ids, normalized.cleaned_raw_text)
+        urgent = is_urgent_symptom_set(normalized.matched_ids, normalized.positive_tokens)
         return PredictionOutput(
             conditions=conditions,
             unrecognised=normalized.unrecognised,
             urgent=urgent,
+            negated=normalized.negated,
+            ambiguous=normalized.ambiguous,
         )
