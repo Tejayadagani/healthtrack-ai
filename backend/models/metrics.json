@@ -1,0 +1,217 @@
+{
+  "metadata": {
+    "model_name": "BernoulliNB",
+    "calibration_method": "sigmoid",
+    "training_date": "2026-12-06T14:14:26.279261+00:00",
+    "sklearn_version": "1.9.1",
+    "dataset_sha256": "acd4edc3a1141d9a54c43bb191e8c28c1a802d09be867cb89e072364e59a459f",
+    "unique_rows": 304,
+    "augmented_training_rows": 2128,
+    "symptom_count": 131,
+    "disease_count": 41
+  },
+  "split": {
+    "train_unique_rows": 228,
+    "test_unique_rows": 76,
+    "train_augmented_rows": 1596,
+    "zero_leakage_verified": true,
+    "partial_symptom_range": [
+      2,
+      5
+    ],
+    "partial_repeats": 10
+  },
+  "model_comparison": {
+    "no_augmentation": {
+      "BernoulliNB": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0009
+        },
+        "holdout_partial": {
+          "accuracy": 0.7145,
+          "top3_accuracy": 0.7737,
+          "macro_f1": 0.6767,
+          "brier_score": 0.4027
+        },
+        "cv_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0022
+        },
+        "cv_partial": {
+          "accuracy": 0.6491,
+          "top3_accuracy": 0.7414,
+          "macro_f1": 0.6228,
+          "brier_score": 0.4925
+        }
+      },
+      "LogisticRegression": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0693
+        },
+        "holdout_partial": {
+          "accuracy": 0.7447,
+          "top3_accuracy": 0.854,
+          "macro_f1": 0.7122,
+          "brier_score": 0.5957
+        },
+        "cv_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0601
+        },
+        "cv_partial": {
+          "accuracy": 0.7103,
+          "top3_accuracy": 0.8407,
+          "macro_f1": 0.6862,
+          "brier_score": 0.5976
+        }
+      },
+      "RandomForest": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0941
+        },
+        "holdout_partial": {
+          "accuracy": 0.7776,
+          "top3_accuracy": 0.9119,
+          "macro_f1": 0.7589,
+          "brier_score": 0.5026
+        },
+        "cv_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0891
+        },
+        "cv_partial": {
+          "accuracy": 0.7366,
+          "top3_accuracy": 0.8782,
+          "macro_f1": 0.7244,
+          "brier_score": 0.5189
+        }
+      }
+    },
+    "with_augmentation": {
+      "BernoulliNB": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0031
+        },
+        "holdout_partial": {
+          "accuracy": 0.9184,
+          "top3_accuracy": 0.9895,
+          "macro_f1": 0.9204,
+          "brier_score": 0.1181
+        },
+        "cv_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.001
+        },
+        "cv_partial": {
+          "accuracy": 0.896,
+          "top3_accuracy": 0.9829,
+          "macro_f1": 0.8925,
+          "brier_score": 0.1457
+        }
+      },
+      "LogisticRegression": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0064
+        },
+        "holdout_partial": {
+          "accuracy": 0.8908,
+          "top3_accuracy": 0.9816,
+          "macro_f1": 0.8937,
+          "brier_score": 0.2196
+        },
+        "cv_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0045
+        },
+        "cv_partial": {
+          "accuracy": 0.8769,
+          "top3_accuracy": 0.9723,
+          "macro_f1": 0.8736,
+          "brier_score": 0.2274
+        }
+      },
+      "RandomForest": {
+        "holdout_full": {
+          "accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "brier_score": 0.0141
+        },
+        "holdout_partial": {
+          "accuracy": 0.8658,
+          "top3_accuracy": 0.9645,
+          "macro_f1": 0.871,
+          "brier_score": 0.2566
+        },
+        "cv_full": {
+          "accuracy": 0.9967,
+          "top3_accuracy": 1.0,
+          "macro_f1": 0.9974,
+          "brier_score": 0.0141
+        },
+        "cv_partial": {
+          "accuracy": 0.842,
+          "top3_accuracy": 0.9618,
+          "macro_f1": 0.8423,
+          "brier_score": 0.275
+        }
+      }
+    }
+  },
+  "selected_model": "BernoulliNB",
+  "calibration_comparison": {
+    "uncalibrated": {
+      "full": {
+        "accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "brier_score": 0.0031
+      },
+      "partial": {
+        "accuracy": 0.9184,
+        "top3_accuracy": 0.9895,
+        "macro_f1": 0.9204,
+        "brier_score": 0.1181
+      }
+    },
+    "calibrated_sigmoid": {
+      "full": {
+        "accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "brier_score": 0.0146
+      },
+      "partial": {
+        "accuracy": 0.9197,
+        "top3_accuracy": 0.9868,
+        "macro_f1": 0.9223,
+        "brier_score": 0.1298
+      }
+    }
+  }
+}
