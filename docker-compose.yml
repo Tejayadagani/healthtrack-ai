@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: HealthTrack AI
+      ENVIRONMENT: production
+      CORS_ORIGINS: http://localhost:8000
+      DATABASE_URL: sqlite:////app/data/healthtrack.db
+      ENABLE_AI_SUMMARY: ${ENABLE_AI_SUMMARY:-false}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - healthtrack_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  healthtrack_data:
