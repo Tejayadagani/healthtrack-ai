@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from dataclasses import dataclass
@@ -52,6 +53,7 @@ class SymptomPredictor:
         self._classes: list[str] = []
         self._feature_weights: NDArray[np.float64] = np.empty((0, 0), dtype=np.float64)
         self._model_name: str | None = None
+        self._model_version: str = ""
 
     @property
     def is_loaded(self) -> bool:
@@ -62,6 +64,11 @@ class SymptomPredictor:
     def model_name(self) -> str | None:
         """Return the active estimator name if loaded."""
         return self._model_name
+
+    @property
+    def model_version(self) -> str:
+        """Return the startup-computed model artifact fingerprint."""
+        return self._model_version
 
     @property
     def symptom_count(self) -> int:
@@ -79,9 +86,11 @@ class SymptomPredictor:
         if not model_path.is_file():
             logger.error("Model file missing at path: %s", model_path)
             self._model = None
+            self._model_version = ""
             return
 
         try:
+            artifact_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()[:16]
             bundle: dict[str, Any] = joblib.load(model_path)
             self._model = bundle["model"]
             self._symptom_ids = list(bundle["symptom_ids"])
@@ -90,6 +99,7 @@ class SymptomPredictor:
             self._feature_weights = np.asarray(bundle["feature_weights"], dtype=np.float64)
             metadata = bundle.get("metadata", {})
             self._model_name = str(metadata.get("model_name", "unknown"))
+            self._model_version = f"{self._model_name}:{artifact_sha}"
 
             self._symptom_to_index = {sid: idx for idx, sid in enumerate(self._symptom_ids)}
             self._symptom_display_map = dict(zip(self._symptom_ids, display_names, strict=True))
@@ -98,14 +108,16 @@ class SymptomPredictor:
                 for sid, dname in zip(self._symptom_ids, display_names, strict=True)
             ]
             logger.info(
-                "Loaded model '%s' (%d symptoms, %d classes)",
+                "Loaded model '%s' version '%s' (%d symptoms, %d classes)",
                 self._model_name,
+                self._model_version,
                 len(self._symptom_ids),
                 len(self._classes),
             )
         except Exception:
             logger.exception("Failed to load model artifact from %s", model_path)
             self._model = None
+            self._model_version = ""
 
     def _load_symptoms_fallback(self, symptoms_path: Path | None) -> None:
         """Load symptoms.json so /api/symptoms works even if the model is unavailable."""

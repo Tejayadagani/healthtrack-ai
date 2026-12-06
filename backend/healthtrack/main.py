@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -203,10 +206,67 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = session_factory
     app.state.limiter = limiter
 
+    if cfg.session_secret.strip():
+        app.state.session_secret_bytes = hashlib.sha256(
+            cfg.session_secret.strip().encode("utf-8")
+        ).digest()
+    else:
+        app.state.session_secret_bytes = secrets.token_bytes(32)
+        logger.warning("SESSION_SECRET not configured; using ephemeral signing key")
+
+    allowed_origins = {origin.rstrip("/") for origin in cfg.cors_origins_list if origin != "*"}
+
+    def _is_trusted_origin(origin_value: str, request_host: str) -> bool:
+        normalized = origin_value.rstrip("/")
+        if normalized in allowed_origins:
+            return True
+        parsed = urlparse(normalized)
+        return bool(
+            parsed.scheme in {"http", "https"}
+            and parsed.netloc
+            and request_host
+            and parsed.netloc == request_host
+        )
+
+    @app.middleware("http")
+    async def enforce_csrf_origin(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path.startswith(
+            "/api/"
+        ):
+            request_host = request.headers.get("host", "")
+            origin = request.headers.get("origin")
+            referer = request.headers.get("referer")
+            sec_fetch_site = request.headers.get("sec-fetch-site", "").lower()
+
+            if origin is not None:
+                if not _is_trusted_origin(origin, request_host):
+                    return JSONResponse(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        content={"detail": "Origin not allowed", "error_code": "csrf_rejected"},
+                    )
+            elif referer is not None:
+                ref_parsed = urlparse(referer)
+                ref_origin = f"{ref_parsed.scheme}://{ref_parsed.netloc}"
+                if not _is_trusted_origin(ref_origin, request_host):
+                    return JSONResponse(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        content={"detail": "Referer not allowed", "error_code": "csrf_rejected"},
+                    )
+            elif sec_fetch_site == "cross-site":
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={"detail": "Cross-site request blocked", "error_code": "csrf_rejected"},
+                )
+
+        return await call_next(request)
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cfg.cors_origins_list,
-        allow_credentials=False,
+        allow_origins=list(allowed_origins),
+        allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type"],
     )

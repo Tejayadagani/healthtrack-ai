@@ -36,6 +36,7 @@ class PredictResponse(BaseModel):
     unrecognised: list[str] = Field(default_factory=list)
     urgent: bool = False
     disclaimer: str
+    model_version: str = ""
     ai_summary: AISummary | None = None
 
 
@@ -47,12 +48,10 @@ class SymptomItem(BaseModel):
 
 
 class SaveResultRequest(BaseModel):
-    """Request body for POST /api/results."""
+    """Authoritative save payload; predictions are always recomputed server-side."""
 
     symptoms_input: str = Field(min_length=1, max_length=500)
-    conditions: list[ConditionPrediction] = Field(min_length=1)
-    unrecognised: list[str] = Field(default_factory=list)
-    urgent: bool = False
+    model_version: str | None = Field(default=None, max_length=128)
 
 
 class SavedResultResponse(BaseModel):
@@ -65,6 +64,7 @@ class SavedResultResponse(BaseModel):
     conditions: list[ConditionPrediction]
     unrecognised: list[str]
     urgent: bool
+    model_version: str = ""
     created_at: datetime
 
 

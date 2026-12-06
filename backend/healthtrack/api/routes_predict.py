@@ -31,5 +31,6 @@ def predict_conditions(request: Request, payload: PredictRequest) -> PredictResp
         unrecognised=result.unrecognised,
         urgent=result.urgent,
         disclaimer=result.disclaimer,
+        model_version=predictor.model_version,
         ai_summary=ai_summary,
     )

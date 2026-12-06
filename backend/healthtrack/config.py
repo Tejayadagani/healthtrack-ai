@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     rate_limit_predict: str = "30/minute"
 
+    session_secret: str = ""
+    session_ttl_seconds: int = 604800
+    cookie_secure: bool | None = None
+
     enable_ai_summary: bool = False
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-3-5-haiku-latest"

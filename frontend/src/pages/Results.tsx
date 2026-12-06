@@ -65,9 +65,7 @@ export function Results({ latestPrediction }: ResultsProps) {
     saveMutation.mutate(
       {
         symptoms_input: symptomsInput,
-        conditions: result.conditions,
-        unrecognised: result.unrecognised,
-        urgent: result.urgent,
+        model_version: result.model_version,
       },
       {
         onSuccess: () => {

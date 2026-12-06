@@ -15,6 +15,7 @@ export interface PredictResponse {
   unrecognised: string[];
   urgent: boolean;
   disclaimer: string;
+  model_version: string;
   ai_summary?: AISummary | null;
 }
 
@@ -25,9 +26,7 @@ export interface SymptomItem {
 
 export interface SaveResultPayload {
   symptoms_input: string;
-  conditions: ConditionPrediction[];
-  unrecognised: string[];
-  urgent: boolean;
+  model_version?: string;
 }
 
 export interface SavedResult {
@@ -36,6 +35,7 @@ export interface SavedResult {
   conditions: ConditionPrediction[];
   unrecognised: string[];
   urgent: boolean;
+  model_version: string;
   created_at: string;
 }
 
