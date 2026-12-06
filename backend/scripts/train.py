@@ -196,6 +196,117 @@ def evaluate_predictions(
     }
 
 
+def measure_feature_overlap(
+    x_ref: NDArray[np.int64],
+    x_eval: NDArray[np.int64],
+) -> dict[str, Any]:
+    """Count how many evaluation feature vectors appear verbatim in reference vectors."""
+    ref_set = {tuple(row.tolist()) for row in x_ref}
+    matched = sum(1 for row in x_eval if tuple(row.tolist()) in ref_set)
+    total = int(len(x_eval))
+    eval_unique = {tuple(row.tolist()) for row in x_eval}
+    unique_overlap = len(ref_set.intersection(eval_unique))
+    return {
+        "matched_eval_rows": matched,
+        "total_eval_rows": total,
+        "overlap_pct": round((matched / total) * 100.0, 2) if total else 0.0,
+        "unique_overlap_vectors": unique_overlap,
+        "total_unique_eval_vectors": len(eval_unique),
+    }
+
+
+def _evaluate_vector_subset(
+    y_true: NDArray[np.str_],
+    y_prob: NDArray[np.float64],
+    classes: NDArray[np.str_],
+) -> dict[str, Any]:
+    """Compute core classification & probability metrics on a filtered evaluation subset."""
+    n = int(len(y_true))
+    if n == 0:
+        return {"count": 0}
+    y_pred = classes[np.argmax(y_prob, axis=1)]
+    present = np.unique(y_true)
+    acc = float(accuracy_score(y_true, y_pred))
+    macro_f1_present = float(
+        f1_score(y_true, y_pred, labels=present, average="macro", zero_division=0)
+    )
+    top3 = float(top_k_accuracy_score(y_true, y_prob, k=3, labels=classes))
+
+    class_to_idx = {str(label): idx for idx, label in enumerate(classes)}
+    y_onehot = np.zeros_like(y_prob, dtype=np.float64)
+    for row_idx, label in enumerate(y_true):
+        y_onehot[row_idx, class_to_idx[str(label)]] = 1.0
+    brier = float(np.mean(np.sum((y_prob - y_onehot) ** 2, axis=1)))
+    loss = float(log_loss(y_true, y_prob, labels=classes))
+    return {
+        "count": n,
+        "accuracy": round(acc, 4),
+        "macro_f1_present_classes": round(macro_f1_present, 4),
+        "top3_accuracy": round(top3, 4),
+        "brier_score": round(brier, 4),
+        "log_loss": round(loss, 4),
+    }
+
+
+def _unseen_vs_seen_breakdown(
+    x_fit: NDArray[np.int64],
+    x_eval: NDArray[np.int64],
+    y_true: NDArray[np.str_],
+    y_prob: NDArray[np.float64],
+    classes: NDArray[np.str_],
+) -> dict[str, Any]:
+    """Break down evaluation metrics across exact feature vectors unseen vs seen during fitting."""
+    fit_set = {tuple(row.tolist()) for row in x_fit}
+    seen_mask = np.array([tuple(row.tolist()) in fit_set for row in x_eval], dtype=bool)
+    unseen_mask = ~seen_mask
+    total = int(len(x_eval))
+    unseen_metrics = _evaluate_vector_subset(y_true[unseen_mask], y_prob[unseen_mask], classes)
+    seen_metrics = _evaluate_vector_subset(y_true[seen_mask], y_prob[seen_mask], classes)
+    unseen_metrics["fraction_pct"] = (
+        round((int(unseen_mask.sum()) / total) * 100.0, 2) if total else 0.0
+    )
+    seen_metrics["fraction_pct"] = (
+        round((int(seen_mask.sum()) / total) * 100.0, 2) if total else 0.0
+    )
+    return {
+        "unseen_vectors": unseen_metrics,
+        "seen_vectors": seen_metrics,
+    }
+
+
+def generate_partial_batches(
+    x_eval: NDArray[np.int64],
+    repeats: int,
+    seed: int,
+) -> list[NDArray[np.int64]]:
+    """Pre-generate deterministic partial-symptom (2-5) inputs shared across comparisons."""
+    rng = np.random.default_rng(seed + 100)
+    return [
+        subsample_symptoms(x_eval, min_symptoms=2, max_symptoms=5, rng=rng) for _ in range(repeats)
+    ]
+
+
+def evaluate_partial_batches(
+    estimator: Any,
+    x_batches: list[NDArray[np.int64]],
+    y_eval: NDArray[np.str_],
+    classes: NDArray[np.str_],
+) -> tuple[dict[str, float], list[NDArray[np.float64]]]:
+    """Evaluate an estimator on pre-generated partial-symptom batches."""
+    metrics_list: list[dict[str, float]] = []
+    probs_list: list[NDArray[np.float64]] = []
+    for x_partial in x_batches:
+        y_pred = estimator.predict(x_partial)
+        y_prob = np.asarray(estimator.predict_proba(x_partial), dtype=np.float64)
+        metrics_list.append(evaluate_predictions(y_eval, y_pred, y_prob, classes))
+        probs_list.append(y_prob)
+
+    mean_metrics = {
+        key: round(float(np.mean([m[key] for m in metrics_list])), 4) for key in metrics_list[0]
+    }
+    return mean_metrics, probs_list
+
+
 def evaluate_partial_mode(
     estimator: Any,
     x_eval: NDArray[np.int64],
@@ -205,17 +316,9 @@ def evaluate_partial_mode(
     seed: int = RANDOM_SEED,
 ) -> dict[str, float]:
     """Evaluate an estimator on repeated random 2-5 symptom subsamples of x_eval."""
-    rng = np.random.default_rng(seed + 100)
-    metrics_list: list[dict[str, float]] = []
-    for _ in range(repeats):
-        x_partial = subsample_symptoms(x_eval, min_symptoms=2, max_symptoms=5, rng=rng)
-        y_pred = estimator.predict(x_partial)
-        y_prob = estimator.predict_proba(x_partial)
-        metrics_list.append(evaluate_predictions(y_eval, y_pred, y_prob, classes))
-
-    return {
-        key: round(float(np.mean([m[key] for m in metrics_list])), 4) for key in metrics_list[0]
-    }
+    batches = generate_partial_batches(x_eval, repeats=repeats, seed=seed)
+    mean_metrics, _ = evaluate_partial_batches(estimator, batches, y_eval, classes)
+    return mean_metrics
 
 
 def _aggregate_fold_metrics(fold_metrics: list[dict[str, float]]) -> dict[str, dict[str, float]]:
@@ -224,6 +327,17 @@ def _aggregate_fold_metrics(fold_metrics: list[dict[str, float]]) -> dict[str, d
     return {
         "mean": {k: round(float(np.mean([m[k] for m in fold_metrics])), 4) for k in keys},
         "std": {k: round(float(np.std([m[k] for m in fold_metrics], ddof=0)), 4) for k in keys},
+    }
+
+
+def _sum_overlap_stats(stats_list: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sum row-level overlap statistics across multiple CV folds."""
+    matched = sum(int(item["matched_eval_rows"]) for item in stats_list)
+    total = sum(int(item["total_eval_rows"]) for item in stats_list)
+    return {
+        "matched_eval_rows": matched,
+        "total_eval_rows": total,
+        "overlap_pct": round((matched / total) * 100.0, 2) if total else 0.0,
     }
 
 
@@ -240,6 +354,11 @@ def evaluate_dev_cv(
     full_scores: list[dict[str, float]] = []
     partial_scores: list[dict[str, float]] = []
     fit_times: list[float] = []
+    full_overlaps: list[dict[str, Any]] = []
+    partial_overlaps: list[dict[str, Any]] = []
+    x_part_fit_refs: list[tuple[NDArray[np.int64], NDArray[np.int64]]] = []
+    part_y_all: list[NDArray[np.str_]] = []
+    part_p_all: list[NDArray[np.float64]] = []
 
     for fold_idx, (train_idx, val_idx) in enumerate(skf.split(x_dev, y_dev)):
         x_tr, y_tr = x_dev[train_idx], y_dev[train_idx]
@@ -259,13 +378,60 @@ def evaluate_dev_cv(
         full_scores.append(
             evaluate_predictions(y_va, est.predict(x_va), est.predict_proba(x_va), classes)
         )
-        partial_scores.append(
-            evaluate_partial_mode(est, x_va, y_va, classes, repeats=5, seed=seed + fold_idx)
-        )
+        full_overlaps.append(measure_feature_overlap(x_tr_fit, x_va))
+
+        batches = generate_partial_batches(x_va, repeats=5, seed=seed + fold_idx)
+        part_mean, part_probs = evaluate_partial_batches(est, batches, y_va, classes)
+        partial_scores.append(part_mean)
+
+        fold_part_x = np.vstack(batches)
+        partial_overlaps.append(measure_feature_overlap(x_tr_fit, fold_part_x))
+        x_part_fit_refs.append((x_tr_fit, fold_part_x))
+        part_y_all.append(np.tile(y_va, len(batches)))
+        part_p_all.append(np.vstack(part_probs))
+
+    # Aggregate unseen vs seen vector breakdown across all dev CV partial evaluation trials.
+    unseen_y: list[NDArray[np.str_]] = []
+    unseen_p: list[NDArray[np.float64]] = []
+    seen_y: list[NDArray[np.str_]] = []
+    seen_p: list[NDArray[np.float64]] = []
+    for (x_fit, x_ev), y_ev, p_ev in zip(x_part_fit_refs, part_y_all, part_p_all, strict=True):
+        fit_set = {tuple(row.tolist()) for row in x_fit}
+        seen_mask = np.array([tuple(row.tolist()) in fit_set for row in x_ev], dtype=bool)
+        if np.any(~seen_mask):
+            unseen_y.append(y_ev[~seen_mask])
+            unseen_p.append(p_ev[~seen_mask])
+        if np.any(seen_mask):
+            seen_y.append(y_ev[seen_mask])
+            seen_p.append(p_ev[seen_mask])
+
+    total_part = sum(len(arr) for arr in part_y_all)
+    u_count = sum(len(arr) for arr in unseen_y)
+    s_count = sum(len(arr) for arr in seen_y)
+    unseen_res: dict[str, Any] = (
+        _evaluate_vector_subset(np.concatenate(unseen_y), np.vstack(unseen_p), classes)
+        if u_count
+        else {"count": 0}
+    )
+    unseen_res["fraction_pct"] = round((u_count / total_part) * 100.0, 2) if total_part else 0.0
+    seen_res: dict[str, Any] = (
+        _evaluate_vector_subset(np.concatenate(seen_y), np.vstack(seen_p), classes)
+        if s_count
+        else {"count": 0}
+    )
+    seen_res["fraction_pct"] = round((s_count / total_part) * 100.0, 2) if total_part else 0.0
 
     return {
         "cv_full": _aggregate_fold_metrics(full_scores),
         "cv_partial": _aggregate_fold_metrics(partial_scores),
+        "cv_partial_unseen_vs_seen": {
+            "unseen_vectors": unseen_res,
+            "seen_vectors": seen_res,
+        },
+        "overlap": {
+            "fit_vs_val_full": _sum_overlap_stats(full_overlaps),
+            "fit_vs_val_partial": _sum_overlap_stats(partial_overlaps),
+        },
         "mean_fit_seconds": round(float(np.mean(fit_times)), 4),
         "total_fit_seconds": round(float(np.sum(fit_times)), 4),
     }
@@ -311,12 +477,13 @@ def evaluate_dev_calibration(
     classes: NDArray[np.str_],
     seed: int = RANDOM_SEED,
 ) -> dict[str, Any]:
-    """Compare uncalibrated vs grouped sigmoid calibration exclusively inside dev CV."""
+    """Compare uncalibrated vs grouped sigmoid calibration on identical dev folds & inputs."""
     skf = StratifiedKFold(n_splits=DEV_CV_FOLDS, shuffle=True, random_state=seed)
     uncal_partial_folds: list[dict[str, float]] = []
     cal_partial_folds: list[dict[str, float]] = []
     uncal_full_folds: list[dict[str, float]] = []
     cal_full_folds: list[dict[str, float]] = []
+    cal_internal_overlaps: list[dict[str, Any]] = []
 
     uncal_y_all: list[NDArray[np.str_]] = []
     uncal_p_all: list[NDArray[np.float64]] = []
@@ -330,6 +497,10 @@ def evaluate_dev_calibration(
 
         x_tr_aug, y_tr_aug, groups = make_grouped_augmentation(x_tr, y_tr, seed=seed + fold_idx)
         cal_splits = make_grouped_cv_splits(x_tr_aug, y_tr_aug, groups, n_splits=CAL_GROUP_FOLDS)
+        for cal_tr_idx, cal_va_idx in cal_splits:
+            cal_internal_overlaps.append(
+                measure_feature_overlap(x_tr_aug[cal_tr_idx], x_tr_aug[cal_va_idx])
+            )
 
         uncal = make_candidates(seed=seed)[model_name]
         uncal.fit(x_tr_aug, y_tr_aug)
@@ -347,22 +518,25 @@ def evaluate_dev_calibration(
         cal_full_folds.append(
             evaluate_predictions(y_va, cal.predict(x_va), cal.predict_proba(x_va), classes)
         )
-        uncal_partial_folds.append(
-            evaluate_partial_mode(uncal, x_va, y_va, classes, repeats=5, seed=seed + fold_idx)
-        )
-        cal_partial_folds.append(
-            evaluate_partial_mode(cal, x_va, y_va, classes, repeats=5, seed=seed + fold_idx)
-        )
 
-        rng = np.random.default_rng(seed + 500 + fold_idx)
-        for _ in range(5):
-            x_part = subsample_symptoms(x_va, min_symptoms=2, max_symptoms=5, rng=rng)
+        # Share identical pre-generated partial batches across both uncalibrated and calibrated.
+        shared_batches = generate_partial_batches(x_va, repeats=5, seed=seed + fold_idx)
+        uncal_part_mean, uncal_part_probs = evaluate_partial_batches(
+            uncal, shared_batches, y_va, classes
+        )
+        cal_part_mean, cal_part_probs = evaluate_partial_batches(cal, shared_batches, y_va, classes)
+        uncal_partial_folds.append(uncal_part_mean)
+        cal_partial_folds.append(cal_part_mean)
+
+        for uncal_p, cal_p in zip(uncal_part_probs, cal_part_probs, strict=True):
             uncal_y_all.append(y_va)
-            uncal_p_all.append(np.asarray(uncal.predict_proba(x_part), dtype=np.float64))
+            uncal_p_all.append(uncal_p)
             cal_y_all.append(y_va)
-            cal_p_all.append(np.asarray(cal.predict_proba(x_part), dtype=np.float64))
+            cal_p_all.append(cal_p)
 
     return {
+        "identical_folds_and_inputs_verified": True,
+        "calibration_internal_fit_vs_val_overlap": _sum_overlap_stats(cal_internal_overlaps),
         "uncalibrated": {
             "cv_full": _aggregate_fold_metrics(uncal_full_folds)["mean"],
             "cv_partial": _aggregate_fold_metrics(uncal_partial_folds)["mean"],
@@ -382,14 +556,43 @@ def evaluate_dev_calibration(
     }
 
 
+def select_calibration_strategy(cal_comparison: dict[str, Any]) -> tuple[str, str]:
+    """Choose calibration strictly from dev CV probability quality & ranking metrics.
+
+    Because the UI displays top-3+ condition rankings and confidence percentages, Platt
+    sigmoid calibration is adopted only if it improves both dev CV partial log_loss and
+    brier_score without degrading top3_accuracy beyond 0.002.
+    """
+    uncal = cal_comparison["uncalibrated"]["cv_partial"]
+    cal = cal_comparison["calibrated_sigmoid"]["cv_partial"]
+    improves_prob = (
+        cal["log_loss"] < uncal["log_loss"] and cal["brier_score"] < uncal["brier_score"]
+    )
+    preserves_top3 = cal["top3_accuracy"] >= uncal["top3_accuracy"] - 0.002
+    if improves_prob and preserves_top3:
+        return (
+            "sigmoid",
+            "Selected sigmoid calibration: improved dev CV partial log_loss and brier_score "
+            "while preserving top3_accuracy.",
+        )
+    return (
+        "none",
+        "Retained uncalibrated probabilities: on dev CV partial-symptom inputs, uncalibrated "
+        f"probabilities achieved lower log_loss ({uncal['log_loss']} vs {cal['log_loss']}), "
+        f"lower brier_score ({uncal['brier_score']} vs {cal['brier_score']}), and higher "
+        f"top3_accuracy ({uncal['top3_accuracy']} vs {cal['top3_accuracy']}).",
+    )
+
+
 def evaluate_heldout_detailed(
     estimator: Any,
     x_test: NDArray[np.int64],
     y_test: NDArray[np.str_],
     classes: NDArray[np.str_],
+    x_fit: NDArray[np.int64] | None = None,
     seed: int = RANDOM_SEED,
 ) -> dict[str, Any]:
-    """Run final frozen held-out test evaluation (full + 10-repeat partial + per-class + CM)."""
+    """Run held-out evaluation (full + 10-repeat partial + per-class + unseen breakdown)."""
     full_metrics = evaluate_predictions(
         y_test,
         estimator.predict(x_test),
@@ -397,21 +600,24 @@ def evaluate_heldout_detailed(
         classes,
     )
 
-    rng = np.random.default_rng(seed + 100)
+    partial_batches = generate_partial_batches(x_test, repeats=PARTIAL_REPEATS, seed=seed)
     partial_repeats: list[dict[str, float]] = []
     y_true_all: list[NDArray[np.str_]] = []
     y_pred_all: list[NDArray[np.str_]] = []
+    y_prob_all: list[NDArray[np.float64]] = []
 
-    for _ in range(PARTIAL_REPEATS):
-        x_part = subsample_symptoms(x_test, min_symptoms=2, max_symptoms=5, rng=rng)
+    for x_part in partial_batches:
         y_pred = estimator.predict(x_part)
         y_prob = np.asarray(estimator.predict_proba(x_part), dtype=np.float64)
         partial_repeats.append(evaluate_predictions(y_test, y_pred, y_prob, classes))
         y_true_all.append(y_test)
         y_pred_all.append(y_pred)
+        y_prob_all.append(y_prob)
 
+    x_part_cat = np.vstack(partial_batches)
     y_true_cat = np.concatenate(y_true_all)
     y_pred_cat = np.concatenate(y_pred_all)
+    y_prob_cat = np.vstack(y_prob_all)
 
     report_dict: dict[str, Any] = classification_report(
         y_true_cat,
@@ -432,12 +638,18 @@ def evaluate_heldout_detailed(
     ]
     cm = confusion_matrix(y_true_cat, y_pred_cat, labels=classes).tolist()
 
-    return {
+    result: dict[str, Any] = {
         "full": full_metrics,
         "partial": _aggregate_fold_metrics(partial_repeats)["mean"],
         "partial_per_class": per_class,
         "partial_confusion_matrix": cm,
     }
+    if x_fit is not None:
+        result["partial_overlap_with_training"] = measure_feature_overlap(x_fit, x_part_cat)
+        result["partial_unseen_vs_seen_sensitivity"] = _unseen_vs_seen_breakdown(
+            x_fit, x_part_cat, y_true_cat, y_prob_cat, classes
+        )
+    return result
 
 
 def extract_feature_weights(
@@ -539,44 +751,51 @@ def train_and_evaluate(
         ),
     )
 
-    # 2. Calibration evaluation strictly inside dev CV with grouped splits.
+    # 2. Calibration evaluation & selection strictly inside dev CV on identical folds/inputs.
     dev_calibration = evaluate_dev_calibration(best_name, x_dev, y_dev, classes, seed=RANDOM_SEED)
+    cal_strategy, cal_rationale = select_calibration_strategy(dev_calibration)
 
-    # 3. Frozen held-out evaluation on untouched x_test (fit on x_dev_aug only).
+    # 3. Held-out evaluation (fit on x_dev_aug only; never used for model/calibration choice).
     x_dev_aug, y_dev_aug, dev_groups = make_grouped_augmentation(x_dev, y_dev, seed=RANDOM_SEED)
-    aug_test_overlap = len(
-        {tuple(r.tolist()) for r in x_dev_aug}.intersection({tuple(r.tolist()) for r in x_test})
-    )
     dev_cal_splits = make_grouped_cv_splits(
         x_dev_aug, y_dev_aug, dev_groups, n_splits=CAL_GROUP_FOLDS
     )
 
-    frozen_model = CalibratedClassifierCV(
-        estimator=make_candidates(seed=RANDOM_SEED)[best_name],
-        method="sigmoid",
-        cv=dev_cal_splits,
-    )
+    frozen_model: Any
+    if cal_strategy == "sigmoid":
+        frozen_model = CalibratedClassifierCV(
+            estimator=make_candidates(seed=RANDOM_SEED)[best_name],
+            method="sigmoid",
+            cv=dev_cal_splits,
+        )
+    else:
+        frozen_model = make_candidates(seed=RANDOM_SEED)[best_name]
     frozen_model.fit(x_dev_aug, y_dev_aug)
+
     heldout_eval = evaluate_heldout_detailed(
-        frozen_model, x_test, y_test, classes, seed=RANDOM_SEED
+        frozen_model, x_test, y_test, classes, x_fit=x_dev_aug, seed=RANDOM_SEED
     )
 
     # 4. Refit final deployment artifact on all 304 unique rows + grouped augmentation.
     x_all_aug, y_all_aug, all_groups = make_grouped_augmentation(x, y, seed=RANDOM_SEED)
-    all_cal_splits = make_grouped_cv_splits(
-        x_all_aug, y_all_aug, all_groups, n_splits=CAL_GROUP_FOLDS
-    )
 
     final_base = make_candidates(seed=RANDOM_SEED)[best_name]
     final_base.fit(x_all_aug, y_all_aug)
     feature_weights = extract_feature_weights(final_base, x_all_aug, y_all_aug, classes)
 
-    final_model = CalibratedClassifierCV(
-        estimator=make_candidates(seed=RANDOM_SEED)[best_name],
-        method="sigmoid",
-        cv=all_cal_splits,
-    )
-    final_model.fit(x_all_aug, y_all_aug)
+    final_model: Any
+    if cal_strategy == "sigmoid":
+        all_cal_splits = make_grouped_cv_splits(
+            x_all_aug, y_all_aug, all_groups, n_splits=CAL_GROUP_FOLDS
+        )
+        final_model = CalibratedClassifierCV(
+            estimator=make_candidates(seed=RANDOM_SEED)[best_name],
+            method="sigmoid",
+            cv=all_cal_splits,
+        )
+        final_model.fit(x_all_aug, y_all_aug)
+    else:
+        final_model = final_base
 
     training_date = datetime.now(UTC).isoformat()
     dataset_hash = sha256_file(processed_csv)
@@ -585,8 +804,15 @@ def train_and_evaluate(
     metadata: dict[str, Any] = {
         "model_name": best_name,
         "selection_metric": "dev_cv_partial.macro_f1",
-        "calibration_method": "sigmoid",
-        "calibration_cv": f"StratifiedGroupKFold(n_splits={CAL_GROUP_FOLDS})",
+        "calibration_method": cal_strategy,
+        "calibration_cv": (
+            f"StratifiedGroupKFold(n_splits={CAL_GROUP_FOLDS})"
+            if cal_strategy == "sigmoid"
+            else (
+                "none (evaluated StratifiedGroupKFold(n_splits=3) sigmoid "
+                "and retained uncalibrated)"
+            )
+        ),
         "training_date": training_date,
         "python_version": platform.python_version(),
         "sklearn_version": sklearn.__version__,
@@ -621,15 +847,43 @@ def train_and_evaluate(
     artifact_sha = sha256_file(models_dir / "model.joblib")[:16]
     metadata["model_version"] = f"{best_name}:{artifact_sha}"
 
+    aug_dev_vs_full_test = measure_feature_overlap(x_dev_aug, x_test)
+    aug_dev_vs_partial_test = heldout_eval["partial_overlap_with_training"]
+    selected_cv_overlap = comparison["with_augmentation"][best_name]["overlap"]
+    cal_internal_overlap = dev_calibration["calibration_internal_fit_vs_val_overlap"]
+    exact_feature_isolation = all(
+        item["matched_eval_rows"] == 0
+        for item in (
+            selected_cv_overlap["fit_vs_val_full"],
+            selected_cv_overlap["fit_vs_val_partial"],
+            cal_internal_overlap,
+            aug_dev_vs_full_test,
+            aug_dev_vs_partial_test,
+        )
+    )
+
     metrics_payload: dict[str, Any] = {
         "metadata": metadata,
         "split": {
             "strategy": "Stratified train/test split (75/25) on deduplicated rows + 4-fold dev CV",
             "dev_unique_rows": len(x_dev),
             "test_unique_rows": len(x_test),
+            "heldout_partial_trials": len(x_test) * PARTIAL_REPEATS,
+            "heldout_partial_note": (
+                f"{len(x_test) * PARTIAL_REPEATS} repeated partial-symptom transformations of the "
+                f"{len(x_test)} unique held-out source records (not independent patients)"
+            ),
             "dev_augmented_rows": len(x_dev_aug),
-            "zero_leakage_verified": True,
-            "augmented_random_subset_collisions_with_test": aug_test_overlap,
+            "source_record_isolation_verified": True,
+            "calibration_source_group_isolation_verified": True,
+            "exact_feature_vector_isolation_after_augmentation": exact_feature_isolation,
+            "augmentation_feature_overlap": {
+                "dev_cv_fit_vs_val_full": selected_cv_overlap["fit_vs_val_full"],
+                "dev_cv_fit_vs_val_partial": selected_cv_overlap["fit_vs_val_partial"],
+                "calibration_fit_vs_val": cal_internal_overlap,
+                "augmented_dev_vs_heldout_full": aug_dev_vs_full_test,
+                "augmented_dev_vs_heldout_partial": aug_dev_vs_partial_test,
+            },
             "partial_symptom_range": [2, 5],
             "partial_repeats": PARTIAL_REPEATS,
             "augment_copies": AUGMENT_COPIES,
@@ -641,12 +895,20 @@ def train_and_evaluate(
         "model_comparison_dev_cv": comparison,
         "selected_model": best_name,
         "calibration_comparison_dev_cv": {
+            "identical_folds_and_inputs_verified": dev_calibration[
+                "identical_folds_and_inputs_verified"
+            ],
+            "selected_calibration": cal_strategy,
+            "decision_rationale": cal_rationale,
             "uncalibrated": dev_calibration["uncalibrated"],
             "calibrated_sigmoid": dev_calibration["calibrated_sigmoid"],
         },
         "heldout_test_evaluation": {
             "full": heldout_eval["full"],
             "partial": heldout_eval["partial"],
+            "partial_unseen_vs_seen_sensitivity": heldout_eval[
+                "partial_unseen_vs_seen_sensitivity"
+            ],
             "partial_per_class": heldout_eval["partial_per_class"],
             "partial_confusion_matrix": heldout_eval["partial_confusion_matrix"],
             "classes": [str(c) for c in classes],

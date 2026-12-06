@@ -389,7 +389,7 @@
 <rect x="258" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Bronchial Asthma: 0</title></rect>
 <rect x="271" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Cervical spondylosis: 0</title></rect>
 <rect x="284" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Chicken pox: 0</title></rect>
-<rect x="297" y="197" width="13" height="13" fill="rgb(140, 160, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Chronic cholestasis: 14</title></rect>
+<rect x="297" y="197" width="13" height="13" fill="rgb(157, 177, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Chronic cholestasis: 11</title></rect>
 <rect x="310" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Common Cold: 0</title></rect>
 <rect x="323" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Dengue: 0</title></rect>
 <rect x="336" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Diabetes: 0</title></rect>
@@ -401,7 +401,7 @@
 <rect x="414" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Heart attack: 0</title></rect>
 <rect x="427" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis A: 0</title></rect>
 <rect x="440" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis B: 0</title></rect>
-<rect x="453" y="197" width="13" height="13" fill="rgb(245, 209, 209)" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis C: 5</title></rect>
+<rect x="453" y="197" width="13" height="13" fill="rgb(245, 193, 193)" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis C: 8</title></rect>
 <rect x="466" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis D: 0</title></rect>
 <rect x="479" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hepatitis E: 0</title></rect>
 <rect x="492" y="197" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Chronic cholestasis -> Hypertension: 0</title></rect>
@@ -893,7 +893,7 @@
 <rect x="258" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Bronchial Asthma: 0</title></rect>
 <rect x="271" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Cervical spondylosis: 0</title></rect>
 <rect x="284" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Chicken pox: 0</title></rect>
-<rect x="297" y="353" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Chronic cholestasis: 1</title></rect>
+<rect x="297" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Chronic cholestasis: 0</title></rect>
 <rect x="310" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Common Cold: 0</title></rect>
 <rect x="323" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Dengue: 0</title></rect>
 <rect x="336" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Diabetes: 0</title></rect>
@@ -905,7 +905,7 @@
 <rect x="414" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Heart attack: 0</title></rect>
 <rect x="427" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis A: 0</title></rect>
 <rect x="440" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis B: 0</title></rect>
-<rect x="453" y="353" width="13" height="13" fill="rgb(111, 131, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis C: 19</title></rect>
+<rect x="453" y="353" width="13" height="13" fill="rgb(106, 126, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis C: 20</title></rect>
 <rect x="466" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis D: 0</title></rect>
 <rect x="479" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hepatitis E: 0</title></rect>
 <rect x="492" y="353" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis C -> Hypertension: 0</title></rect>
@@ -948,14 +948,14 @@
 <rect x="427" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis A: 0</title></rect>
 <rect x="440" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis B: 0</title></rect>
 <rect x="453" y="366" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis C: 1</title></rect>
-<rect x="466" y="366" width="13" height="13" fill="rgb(94, 114, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis D: 22</title></rect>
+<rect x="466" y="366" width="13" height="13" fill="rgb(100, 120, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis D: 21</title></rect>
 <rect x="479" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hepatitis E: 0</title></rect>
 <rect x="492" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hypertension: 0</title></rect>
 <rect x="505" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hyperthyroidism: 0</title></rect>
 <rect x="518" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hypoglycemia: 0</title></rect>
 <rect x="531" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Hypothyroidism: 0</title></rect>
 <rect x="544" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Impetigo: 0</title></rect>
-<rect x="557" y="366" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Jaundice: 1</title></rect>
+<rect x="557" y="366" width="13" height="13" fill="rgb(245, 224, 224)" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Jaundice: 2</title></rect>
 <rect x="570" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Malaria: 0</title></rect>
 <rect x="583" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Migraine: 0</title></rect>
 <rect x="596" y="366" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Hepatitis D -> Osteoarthritis: 0</title></rect>
@@ -1242,14 +1242,14 @@
 <rect x="427" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis A: 0</title></rect>
 <rect x="440" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis B: 0</title></rect>
 <rect x="453" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis C: 0</title></rect>
-<rect x="466" y="457" width="13" height="13" fill="rgb(245, 224, 224)" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis D: 2</title></rect>
+<rect x="466" y="457" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis D: 1</title></rect>
 <rect x="479" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hepatitis E: 0</title></rect>
 <rect x="492" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hypertension: 0</title></rect>
 <rect x="505" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hyperthyroidism: 0</title></rect>
 <rect x="518" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hypoglycemia: 0</title></rect>
 <rect x="531" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Hypothyroidism: 0</title></rect>
 <rect x="544" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Impetigo: 0</title></rect>
-<rect x="557" y="457" width="13" height="13" fill="rgb(117, 137, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Jaundice: 18</title></rect>
+<rect x="557" y="457" width="13" height="13" fill="rgb(111, 131, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Jaundice: 19</title></rect>
 <rect x="570" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Malaria: 0</title></rect>
 <rect x="583" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Migraine: 0</title></rect>
 <rect x="596" y="457" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Jaundice -> Osteoarthritis: 0</title></rect>
@@ -1574,7 +1574,7 @@
 <rect x="375" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Fungal infection: 0</title></rect>
 <rect x="388" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> GERD: 0</title></rect>
 <rect x="401" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Gastroenteritis: 0</title></rect>
-<rect x="414" y="561" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Heart attack: 1</title></rect>
+<rect x="414" y="561" width="13" height="13" fill="rgb(245, 224, 224)" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Heart attack: 2</title></rect>
 <rect x="427" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Hepatitis A: 0</title></rect>
 <rect x="440" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Hepatitis B: 0</title></rect>
 <rect x="453" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Hepatitis C: 0</title></rect>
@@ -1591,7 +1591,7 @@
 <rect x="596" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Osteoarthritis: 0</title></rect>
 <rect x="609" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Paralysis (brain hemorrhage): 0</title></rect>
 <rect x="622" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Peptic ulcer disease: 0</title></rect>
-<rect x="635" y="561" width="13" height="13" fill="rgb(245, 224, 224)" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Pneumonia: 2</title></rect>
+<rect x="635" y="561" width="13" height="13" fill="rgb(245, 229, 229)" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Pneumonia: 1</title></rect>
 <rect x="648" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Psoriasis: 0</title></rect>
 <rect x="661" y="561" width="13" height="13" fill="rgb(140, 160, 240)" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Tuberculosis: 14</title></rect>
 <rect x="674" y="561" width="13" height="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.4"><title>Tuberculosis -> Typhoid: 0</title></rect>

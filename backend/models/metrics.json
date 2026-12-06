@@ -2,9 +2,9 @@
   "metadata": {
     "model_name": "BernoulliNB",
     "selection_metric": "dev_cv_partial.macro_f1",
-    "calibration_method": "sigmoid",
-    "calibration_cv": "StratifiedGroupKFold(n_splits=3)",
-    "training_date": "2026-12-06T15:05:57.840374+00:00",
+    "calibration_method": "none",
+    "calibration_cv": "none (evaluated StratifiedGroupKFold(n_splits=3) sigmoid and retained uncalibrated)",
+    "training_date": "2026-12-06T15:13:05.267560+00:00",
     "python_version": "3.14.3",
     "sklearn_version": "1.9.1",
     "pandas_version": "2.3.3",
@@ -16,15 +16,49 @@
     "augmented_training_rows": 2128,
     "symptom_count": 131,
     "disease_count": 41,
-    "model_version": "BernoulliNB:a5c8d4fe706939af"
+    "model_version": "BernoulliNB:aaeb0ae26ccd3b3e"
   },
   "split": {
     "strategy": "Stratified train/test split (75/25) on deduplicated rows + 4-fold dev CV",
     "dev_unique_rows": 228,
     "test_unique_rows": 76,
+    "heldout_partial_trials": 760,
+    "heldout_partial_note": "760 repeated partial-symptom transformations of the 76 unique held-out source records (not independent patients)",
     "dev_augmented_rows": 1596,
-    "zero_leakage_verified": true,
-    "augmented_random_subset_collisions_with_test": 8,
+    "source_record_isolation_verified": true,
+    "calibration_source_group_isolation_verified": true,
+    "exact_feature_vector_isolation_after_augmentation": false,
+    "augmentation_feature_overlap": {
+      "dev_cv_fit_vs_val_full": {
+        "matched_eval_rows": 18,
+        "total_eval_rows": 228,
+        "overlap_pct": 7.89
+      },
+      "dev_cv_fit_vs_val_partial": {
+        "matched_eval_rows": 216,
+        "total_eval_rows": 1140,
+        "overlap_pct": 18.95
+      },
+      "calibration_fit_vs_val": {
+        "matched_eval_rows": 563,
+        "total_eval_rows": 4788,
+        "overlap_pct": 11.76
+      },
+      "augmented_dev_vs_heldout_full": {
+        "matched_eval_rows": 8,
+        "total_eval_rows": 76,
+        "overlap_pct": 10.53,
+        "unique_overlap_vectors": 8,
+        "total_unique_eval_vectors": 76
+      },
+      "augmented_dev_vs_heldout_partial": {
+        "matched_eval_rows": 198,
+        "total_eval_rows": 760,
+        "overlap_pct": 26.05,
+        "unique_overlap_vectors": 138,
+        "total_unique_eval_vectors": 604
+      }
+    },
     "partial_symptom_range": [
       2,
       5
@@ -80,8 +114,40 @@
             "log_loss": 0.25
           }
         },
-        "mean_fit_seconds": 0.0013,
-        "total_fit_seconds": 0.0052
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 1127,
+            "accuracy": 0.6318,
+            "macro_f1_present_classes": 0.633,
+            "top3_accuracy": 0.732,
+            "brier_score": 0.5034,
+            "log_loss": 2.6038,
+            "fraction_pct": 98.86
+          },
+          "seen_vectors": {
+            "count": 13,
+            "accuracy": 0.9231,
+            "macro_f1_present_classes": 0.8788,
+            "top3_accuracy": 0.9231,
+            "brier_score": 0.157,
+            "log_loss": 1.4715,
+            "fraction_pct": 1.14
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 0,
+            "total_eval_rows": 228,
+            "overlap_pct": 0.0
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 13,
+            "total_eval_rows": 1140,
+            "overlap_pct": 1.14
+          }
+        },
+        "mean_fit_seconds": 0.0015,
+        "total_fit_seconds": 0.0062
       },
       "LogisticRegression": {
         "cv_full": {
@@ -124,8 +190,40 @@
             "log_loss": 0.0605
           }
         },
-        "mean_fit_seconds": 0.0107,
-        "total_fit_seconds": 0.043
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 1127,
+            "accuracy": 0.7045,
+            "macro_f1_present_classes": 0.7011,
+            "top3_accuracy": 0.8172,
+            "brier_score": 0.6562,
+            "log_loss": 1.9098,
+            "fraction_pct": 98.86
+          },
+          "seen_vectors": {
+            "count": 13,
+            "accuracy": 0.9231,
+            "macro_f1_present_classes": 0.8788,
+            "top3_accuracy": 0.9231,
+            "brier_score": 0.1973,
+            "log_loss": 0.6934,
+            "fraction_pct": 1.14
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 0,
+            "total_eval_rows": 228,
+            "overlap_pct": 0.0
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 13,
+            "total_eval_rows": 1140,
+            "overlap_pct": 1.14
+          }
+        },
+        "mean_fit_seconds": 0.015,
+        "total_fit_seconds": 0.0601
       },
       "RandomForest": {
         "cv_full": {
@@ -168,8 +266,40 @@
             "log_loss": 0.1993
           }
         },
-        "mean_fit_seconds": 0.1776,
-        "total_fit_seconds": 0.7105
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 1127,
+            "accuracy": 0.7285,
+            "macro_f1_present_classes": 0.7305,
+            "top3_accuracy": 0.8696,
+            "brier_score": 0.5506,
+            "log_loss": 1.5884,
+            "fraction_pct": 98.86
+          },
+          "seen_vectors": {
+            "count": 13,
+            "accuracy": 0.9231,
+            "macro_f1_present_classes": 0.8788,
+            "top3_accuracy": 0.9231,
+            "brier_score": 0.1557,
+            "log_loss": 0.6134,
+            "fraction_pct": 1.14
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 0,
+            "total_eval_rows": 228,
+            "overlap_pct": 0.0
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 13,
+            "total_eval_rows": 1140,
+            "overlap_pct": 1.14
+          }
+        },
+        "mean_fit_seconds": 0.1809,
+        "total_fit_seconds": 0.7237
       }
     },
     "with_augmentation": {
@@ -214,8 +344,40 @@
             "log_loss": 0.0604
           }
         },
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 924,
+            "accuracy": 0.9004,
+            "macro_f1_present_classes": 0.9156,
+            "top3_accuracy": 0.9859,
+            "brier_score": 0.1442,
+            "log_loss": 0.2908,
+            "fraction_pct": 81.05
+          },
+          "seen_vectors": {
+            "count": 216,
+            "accuracy": 0.8241,
+            "macro_f1_present_classes": 0.7247,
+            "top3_accuracy": 0.9444,
+            "brier_score": 0.2121,
+            "log_loss": 0.4621,
+            "fraction_pct": 18.95
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 18,
+            "total_eval_rows": 228,
+            "overlap_pct": 7.89
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 216,
+            "total_eval_rows": 1140,
+            "overlap_pct": 18.95
+          }
+        },
         "mean_fit_seconds": 0.0083,
-        "total_fit_seconds": 0.0333
+        "total_fit_seconds": 0.0332
       },
       "LogisticRegression": {
         "cv_full": {
@@ -258,8 +420,40 @@
             "log_loss": 0.054
           }
         },
-        "mean_fit_seconds": 0.02,
-        "total_fit_seconds": 0.0798
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 924,
+            "accuracy": 0.8615,
+            "macro_f1_present_classes": 0.8859,
+            "top3_accuracy": 0.96,
+            "brier_score": 0.2812,
+            "log_loss": 0.7015,
+            "fraction_pct": 81.05
+          },
+          "seen_vectors": {
+            "count": 216,
+            "accuracy": 0.8241,
+            "macro_f1_present_classes": 0.7331,
+            "top3_accuracy": 0.9444,
+            "brier_score": 0.2721,
+            "log_loss": 0.7211,
+            "fraction_pct": 18.95
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 18,
+            "total_eval_rows": 228,
+            "overlap_pct": 7.89
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 216,
+            "total_eval_rows": 1140,
+            "overlap_pct": 18.95
+          }
+        },
+        "mean_fit_seconds": 0.0199,
+        "total_fit_seconds": 0.0795
       },
       "RandomForest": {
         "cv_full": {
@@ -302,13 +496,48 @@
             "log_loss": 0.112
           }
         },
-        "mean_fit_seconds": 0.2413,
-        "total_fit_seconds": 0.9654
+        "cv_partial_unseen_vs_seen": {
+          "unseen_vectors": {
+            "count": 924,
+            "accuracy": 0.8171,
+            "macro_f1_present_classes": 0.8393,
+            "top3_accuracy": 0.9491,
+            "brier_score": 0.3288,
+            "log_loss": 0.7482,
+            "fraction_pct": 81.05
+          },
+          "seen_vectors": {
+            "count": 216,
+            "accuracy": 0.8148,
+            "macro_f1_present_classes": 0.7222,
+            "top3_accuracy": 0.9213,
+            "brier_score": 0.2735,
+            "log_loss": 0.963,
+            "fraction_pct": 18.95
+          }
+        },
+        "overlap": {
+          "fit_vs_val_full": {
+            "matched_eval_rows": 18,
+            "total_eval_rows": 228,
+            "overlap_pct": 7.89
+          },
+          "fit_vs_val_partial": {
+            "matched_eval_rows": 216,
+            "total_eval_rows": 1140,
+            "overlap_pct": 18.95
+          }
+        },
+        "mean_fit_seconds": 0.2395,
+        "total_fit_seconds": 0.9579
       }
     }
   },
   "selected_model": "BernoulliNB",
   "calibration_comparison_dev_cv": {
+    "identical_folds_and_inputs_verified": true,
+    "selected_calibration": "none",
+    "decision_rationale": "Retained uncalibrated probabilities: on dev CV partial-symptom inputs, uncalibrated probabilities achieved lower log_loss (0.3233 vs 0.5481), lower brier_score (0.1571 vs 0.1847), and higher top3_accuracy (0.9781 vs 0.9702).",
     "uncalibrated": {
       "cv_full": {
         "accuracy": 1.0,
@@ -357,17 +586,37 @@
       "macro_recall": 1.0,
       "macro_f1": 1.0,
       "top3_accuracy": 1.0,
-      "brier_score": 0.0166,
-      "log_loss": 0.1326
+      "brier_score": 0.0031,
+      "log_loss": 0.0083
     },
     "partial": {
-      "accuracy": 0.9211,
-      "macro_precision": 0.9396,
-      "macro_recall": 0.9309,
-      "macro_f1": 0.924,
-      "top3_accuracy": 0.9908,
-      "brier_score": 0.1287,
-      "log_loss": 0.3867
+      "accuracy": 0.9184,
+      "macro_precision": 0.9354,
+      "macro_recall": 0.9289,
+      "macro_f1": 0.9204,
+      "top3_accuracy": 0.9895,
+      "brier_score": 0.1181,
+      "log_loss": 0.2407
+    },
+    "partial_unseen_vs_seen_sensitivity": {
+      "unseen_vectors": {
+        "count": 562,
+        "accuracy": 0.9342,
+        "macro_f1_present_classes": 0.937,
+        "top3_accuracy": 0.9929,
+        "brier_score": 0.0966,
+        "log_loss": 0.1952,
+        "fraction_pct": 73.95
+      },
+      "seen_vectors": {
+        "count": 198,
+        "accuracy": 0.8737,
+        "macro_f1_present_classes": 0.7731,
+        "top3_accuracy": 0.9798,
+        "brier_score": 0.1792,
+        "log_loss": 0.37,
+        "fraction_pct": 26.05
+      }
     },
     "partial_per_class": [
       {
@@ -435,9 +684,9 @@
       },
       {
         "class": "Chronic cholestasis",
-        "precision": 0.56,
-        "recall": 0.7,
-        "f1": 0.6222,
+        "precision": 0.5238,
+        "recall": 0.55,
+        "f1": 0.5366,
         "support": 20
       },
       {
@@ -498,9 +747,9 @@
       },
       {
         "class": "Heart attack",
-        "precision": 0.8333,
+        "precision": 0.7692,
         "recall": 1.0,
-        "f1": 0.9091,
+        "f1": 0.8696,
         "support": 10
       },
       {
@@ -519,16 +768,16 @@
       },
       {
         "class": "Hepatitis C",
-        "precision": 0.7037,
-        "recall": 0.95,
-        "f1": 0.8085,
+        "precision": 0.6452,
+        "recall": 1.0,
+        "f1": 0.7843,
         "support": 20
       },
       {
         "class": "Hepatitis D",
-        "precision": 0.7097,
-        "recall": 0.7333,
-        "f1": 0.7213,
+        "precision": 0.7241,
+        "recall": 0.7,
+        "f1": 0.7119,
         "support": 30
       },
       {
@@ -575,9 +824,9 @@
       },
       {
         "class": "Jaundice",
-        "precision": 0.7826,
-        "recall": 0.9,
-        "f1": 0.8372,
+        "precision": 0.76,
+        "recall": 0.95,
+        "f1": 0.8444,
         "support": 20
       },
       {
@@ -617,9 +866,9 @@
       },
       {
         "class": "Pneumonia",
-        "precision": 0.8571,
+        "precision": 0.9,
         "recall": 0.9,
-        "f1": 0.878,
+        "f1": 0.9,
         "support": 20
       },
       {
@@ -1056,7 +1305,7 @@
         0,
         0,
         0,
-        14,
+        11,
         0,
         0,
         0,
@@ -1068,7 +1317,7 @@
         0,
         0,
         0,
-        5,
+        8,
         0,
         0,
         0,
@@ -1572,7 +1821,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -1584,7 +1832,8 @@
         0,
         0,
         0,
-        19,
+        0,
+        20,
         0,
         0,
         0,
@@ -1628,14 +1877,14 @@
         0,
         0,
         1,
-        22,
+        21,
         0,
         0,
         0,
         0,
         0,
         0,
-        1,
+        2,
         0,
         0,
         0,
@@ -1929,14 +2178,14 @@
         0,
         0,
         0,
-        2,
+        1,
         0,
         0,
         0,
         0,
         0,
         0,
-        18,
+        19,
         0,
         0,
         0,
@@ -2269,24 +2518,24 @@
         0,
         0,
         0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
         2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
         0,
         14,
         0,

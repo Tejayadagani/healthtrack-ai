@@ -16,6 +16,8 @@ from scripts.train import (
     evaluate_predictions,
     make_grouped_augmentation,
     make_grouped_cv_splits,
+    measure_feature_overlap,
+    select_calibration_strategy,
     verify_no_leakage,
 )
 
@@ -29,12 +31,32 @@ def test_metrics_file_contains_complete_dev_and_heldout_metrics() -> None:
     assert METRICS_PATH.is_file()
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
 
-    assert metrics["split"]["zero_leakage_verified"] is True
+    split = metrics["split"]
+    assert split["source_record_isolation_verified"] is True
+    assert split["calibration_source_group_isolation_verified"] is True
+    assert isinstance(split["exact_feature_vector_isolation_after_augmentation"], bool)
+    for overlap_key in (
+        "dev_cv_fit_vs_val_full",
+        "dev_cv_fit_vs_val_partial",
+        "calibration_fit_vs_val",
+        "augmented_dev_vs_heldout_full",
+        "augmented_dev_vs_heldout_partial",
+    ):
+        assert overlap_key in split["augmentation_feature_overlap"]
+        assert "overlap_pct" in split["augmentation_feature_overlap"][overlap_key]
+
+    cal_info = metrics["calibration_comparison_dev_cv"]
+    assert cal_info["identical_folds_and_inputs_verified"] is True
+    assert cal_info["selected_calibration"] == "none"
+
     selected = metrics["selected_model"]
     dev_partial = metrics["model_comparison_dev_cv"]["with_augmentation"][selected]["cv_partial"][
         "mean"
     ]
     heldout_partial = metrics["heldout_test_evaluation"]["partial"]
+    assert (
+        "unseen_vectors" in metrics["heldout_test_evaluation"]["partial_unseen_vs_seen_sensitivity"]
+    )
 
     for metric_key in (
         "accuracy",
@@ -119,7 +141,8 @@ def test_artifact_alignment_probabilities_and_fingerprint() -> None:
 
     single_pred = predictor.predict("itching")
     top3_sum = sum(c.confidence for c in single_pred.conditions[:3])
-    assert top3_sum < 0.85
+    assert 0.1 < top3_sum < 0.95
+    assert not math.isclose(top3_sum, 1.0, abs_tol=0.05)
 
     # Deterministic encoding regardless of symptom ordering or duplicates.
     p1 = predictor.predict("itching, skin rash, nodal skin eruptions")
@@ -192,3 +215,39 @@ def test_verify_no_leakage_and_grouped_calibration_splits() -> None:
     assert len(splits) == 3
     for tr_idx, va_idx in splits:
         assert set(groups[tr_idx]).isdisjoint(set(groups[va_idx]))
+
+
+def test_measure_feature_overlap_and_calibration_selection_rule() -> None:
+    x_ref = np.array([[1, 0, 1], [0, 1, 1]], dtype=np.int64)
+    x_eval = np.array([[1, 0, 1], [1, 1, 0], [1, 0, 1]], dtype=np.int64)
+    overlap = measure_feature_overlap(x_ref, x_eval)
+    assert overlap["matched_eval_rows"] == 2
+    assert overlap["total_eval_rows"] == 3
+    assert overlap["overlap_pct"] == 66.67
+    assert overlap["unique_overlap_vectors"] == 1
+
+    # Retains uncalibrated when sigmoid worsens log_loss, brier_score, and top3_accuracy.
+    strategy, _ = select_calibration_strategy(
+        {
+            "uncalibrated": {
+                "cv_partial": {"log_loss": 0.32, "brier_score": 0.15, "top3_accuracy": 0.98}
+            },
+            "calibrated_sigmoid": {
+                "cv_partial": {"log_loss": 0.54, "brier_score": 0.18, "top3_accuracy": 0.97}
+            },
+        }
+    )
+    assert strategy == "none"
+
+    # Adopts sigmoid when both log_loss and brier_score improve without top-3 drop.
+    strategy_cal, _ = select_calibration_strategy(
+        {
+            "uncalibrated": {
+                "cv_partial": {"log_loss": 0.50, "brier_score": 0.22, "top3_accuracy": 0.96}
+            },
+            "calibrated_sigmoid": {
+                "cv_partial": {"log_loss": 0.35, "brier_score": 0.16, "top3_accuracy": 0.965}
+            },
+        }
+    )
+    assert strategy_cal == "sigmoid"

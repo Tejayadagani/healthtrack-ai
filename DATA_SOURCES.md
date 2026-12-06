@@ -12,7 +12,7 @@
 ## Important Disclaimer
 
 > **Learning dataset only — not clinical data.**
-> This dataset is a small, synthetic/educational symptom-disease matrix (4,920 raw rows collapsing to 304 unique rows across 41 conditions) intended strictly for machine learning coursework and demonstration. It does **not** represent real patient clinical records, disease prevalence, demographics, or medical diagnostic criteria.
+> This dataset is a small publicly uploaded educational Kaggle symptom-disease matrix (4,920 raw rows collapsing to 304 unique source records across 41 conditions) intended strictly for machine learning coursework and demonstration. Original data curation/generation provenance and license terms are not documented in the local dataset files; synthetic generation vs textbook curation must not be assumed without upstream verification, and it does **not** represent validated real-patient clinical records, disease prevalence, demographics, or medical diagnostic criteria.
 
 ## Known Issues Found During Cleaning
 
