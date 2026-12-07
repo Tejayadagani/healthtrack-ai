@@ -9,7 +9,7 @@
 ## Training Data & Quality Findings
 
 - **Source:** [Disease Prediction Using Machine Learning](https://www.kaggle.com/datasets/kaushil268/disease-prediction-using-machine-learning) by `kaushil268` (see [DATA_SOURCES.md](DATA_SOURCES.md)).
-- **Provenance & License Status:** The dataset's original curation/generation provenance is not documented on Kaggle (we do not assert whether profiles were manually curated or synthetically generated beyond what is directly observable in the CSVs). Its dataset license remains pending verification on Kaggle and is an **unresolved submission blocker**.
+- **Provenance & License Status:** Kaggle designates the dataset as **Open Database License (`ODbL-1.0`) / Database Contents License (`DbCL-1.0`)** (*Database: Open Database, Contents: Database Contents*). Raw CSVs and `cleaned_training.csv` are kept out of Git; the trained model artifact (`model.joblib`) and evaluation outputs are distributed as ODbL *Produced Works* with attribution to `kaushil268`. However, the original upstream clinical/textbook provenance prior to the Kaggle upload is undocumented (we do not assert synthetic vs. textbook origin without upstream evidence).
 - **Quality & Overlap Findings:**
   - `Training.csv`: `4,920` raw rows → `4,616` exact duplicates removed → **only `304` unique source records** across `41` conditions (`5–10` unique profiles/condition, median `7`, mean `7.65` active symptoms/row).
   - `0` conflicting symptom vectors (no identical feature vector maps to multiple classes).

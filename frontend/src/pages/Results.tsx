@@ -269,7 +269,13 @@ export function Results({ latestPrediction, onPredictionComplete }: ResultsProps
                 <XAxis type="number" domain={[0, 100]} unit="%" />
                 <YAxis type="category" dataKey="name" width={125} tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(val: number) => `${val}%`} />
-                <Bar dataKey="percentage" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                <Bar
+                  dataKey="percentage"
+                  fill="currentColor"
+                  className="text-primary"
+                  isAnimationActive={false}
+                  radius={[0, 4, 4, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
